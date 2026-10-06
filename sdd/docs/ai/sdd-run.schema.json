@@ -1,0 +1,221 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.invalid/sdd-execution/sdd-run.schema.json",
+  "title": "SDD Execution Run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "title",
+    "project",
+    "createdAt",
+    "updatedAt",
+    "artifacts",
+    "stages",
+    "history"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "runId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "project": { "type": "string", "minLength": 1, "pattern": "^[^/\\\\.][^/\\\\]*$" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "specification": { "$ref": "#/definitions/projectMarkdownPath" },
+        "analysis": { "$ref": "#/definitions/projectMarkdownPath" },
+        "implementationPlan": { "$ref": "#/definitions/projectMarkdownPath" },
+        "traceability": { "$ref": "#/definitions/projectMarkdownPath" },
+        "checklist": { "$ref": "#/definitions/projectMarkdownPath" },
+        "pullRequest": { "type": "string", "format": "uri", "pattern": "^https?://" }
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "specification",
+        "analysis",
+        "implementationPlan",
+        "planValidation",
+        "implementation",
+        "testing",
+        "traceability",
+        "codeReview",
+        "deployment"
+      ],
+      "properties": {
+        "specification": { "$ref": "#/definitions/documentStage" },
+        "analysis": { "$ref": "#/definitions/documentStage" },
+        "implementationPlan": { "$ref": "#/definitions/documentStage" },
+        "planValidation": { "$ref": "#/definitions/documentStage" },
+        "implementation": { "$ref": "#/definitions/completionStage" },
+        "testing": { "$ref": "#/definitions/completionStage" },
+        "traceability": { "$ref": "#/definitions/completionStage" },
+        "codeReview": { "$ref": "#/definitions/reviewStage" },
+        "deployment": { "$ref": "#/definitions/deploymentStage" }
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/historyEvent" }
+    }
+  },
+  "definitions": {
+    "projectMarkdownPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?![A-Za-z]:/).+\\.md$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "anyOf": [
+          { "$ref": "#/definitions/projectPath" },
+          { "type": "string", "format": "uri", "pattern": "^https?://" }
+        ]
+      }
+    },
+      "projectPath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?![A-Za-z]:/).+"
+    },
+    "documentStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["not_started", "in_progress", "awaiting_approval", "approved", "changes_requested", "blocked"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "approver": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "approved" } } },
+          "then": { "required": ["updatedAt", "approver", "evidence"], "properties": { "evidence": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["in_progress", "awaiting_approval", "approved", "changes_requested", "blocked"] } } },
+          "then": { "required": ["updatedAt"] }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["changes_requested", "blocked"] } } },
+          "then": { "required": ["reason"] }
+        }
+      ]
+    },
+    "completionStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["not_started", "in_progress", "completed", "blocked"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["in_progress", "completed", "blocked"] } } },
+          "then": { "required": ["updatedAt"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "completed" } } },
+          "then": { "required": ["evidence"], "properties": { "evidence": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "blocked" } } },
+          "then": { "required": ["reason"] }
+        }
+      ]
+    },
+    "reviewStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["not_started", "in_progress", "approved", "changes_requested", "blocked"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "approver": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["in_progress", "approved", "changes_requested", "blocked"] } } },
+          "then": { "required": ["updatedAt"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "approved" } } },
+          "then": { "required": ["approver", "evidence"], "properties": { "evidence": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["changes_requested", "blocked"] } } },
+          "then": { "required": ["reason"] }
+        }
+      ]
+    },
+    "deploymentStage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["not_started", "ready", "in_progress", "deployed", "failed", "blocked", "not_applicable"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "approver": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "environment": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/definitions/evidence" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["ready", "in_progress", "deployed", "failed", "blocked", "not_applicable"] } } },
+          "then": { "required": ["updatedAt"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "deployed" } } },
+          "then": { "required": ["environment", "version", "evidence"], "properties": { "evidence": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "not_applicable" } } },
+          "then": { "required": ["approver", "reason", "evidence"], "properties": { "evidence": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["failed", "blocked"] } } },
+          "then": { "required": ["reason"] }
+        }
+      ]
+    },
+    "historyEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "stage", "from", "to", "actor", "evidence"],
+      "properties": {
+        "at": { "type": "string", "format": "date-time" },
+        "stage": { "enum": ["specification", "analysis", "implementationPlan", "planValidation", "implementation", "testing", "traceability", "codeReview", "deployment"] },
+        "from": { "enum": ["not_started", "in_progress", "awaiting_approval", "approved", "changes_requested", "completed", "ready", "deployed", "failed", "blocked", "not_applicable"] },
+        "to": { "enum": ["not_started", "in_progress", "awaiting_approval", "approved", "changes_requested", "completed", "ready", "deployed", "failed", "blocked", "not_applicable"] },
+        "actor": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/definitions/evidence" },
+        "reason": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "to": { "enum": ["changes_requested", "blocked", "failed", "not_applicable"] } } },
+          "then": { "required": ["reason"] }
+        }
+      ]
+    }
+  }
+}
