@@ -466,6 +466,7 @@ Sempre:
 - escrever código de fácil leitura;
 - seguir responsabilidade única;
 - evitar duplicação de código.
+- evitar classes com mais de 300 linhas. Neste cenário querbrar com base no dominio.
 
 ---
 
