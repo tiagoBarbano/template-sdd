@@ -82,6 +82,7 @@ Verifique:
 - mensagens consistentes;
 - validações duplicadas;
 - validação de parâmetros.
+- validação de classes com mais de 300 linhas.
 
 ---
 

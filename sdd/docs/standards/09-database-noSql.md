@@ -338,6 +338,7 @@ Prioridade:
 4. consultas especializadas quando necessárias.
 
 Evitar espalhar chamadas diretas ao MongoDB pela aplicação.
+Nao utilizar o "Criteria" para fazer buscas. Utilizar o JPA nativo.
 
 ## Projeção
 

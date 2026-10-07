@@ -466,7 +466,8 @@ Sempre:
 - escrever código de fácil leitura;
 - seguir responsabilidade única;
 - evitar duplicação de código.
-- evitar classes com mais de 300 linhas. Neste cenário querbrar com base no dominio.
+- evitar classes com mais de 300 linhas. neste cenário quebrar com base no dominio.
+- as features não devem fazer integracoes entre sí.
 
 ---
 
