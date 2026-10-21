@@ -69,8 +69,10 @@ motivo; não avance enquanto um gate estiver pendente.
 - [Manual de uso do SDD](docs/ai/01-manual-sdd.md)
 - [Specification Driven Development](docs/ai/03-specification-driven-development.md)
 - [Contrato do registro de execução](docs/ai/04-sdd-execution-record.md)
-- [Schema do registro](docs/ai/sdd-run.schema.json)
 - [Orientações do PRD Writer](docs/ai/02-prd-writer.md)
+
+## SDD Workbench
+Instale o plugin para controlar os passos do sdd: sdd-workbench-0.8.0.vsix
 
 ## Uso com assistentes de IA
 
