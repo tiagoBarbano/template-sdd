@@ -1,10 +1,31 @@
-![alt text](sdd/image.png)
-
 # Processo SDD
 
 Este README apresenta o fluxo de **Specification-Driven Development (SDD)**.
 O processo organiza uma demanda desde a definição do comportamento esperado
 até a revisão e, quando aplicável, a implantação.
+
+## Estrutura
+
+- `sdd/core/`: principios, ciclo de vida, governanca, manual e gates.
+- `sdd/agents/`: papeis canonicos compartilhados entre assistentes.
+- `sdd/workflows/`: prompts e fluxos canonicos de trabalho.
+- `sdd/standards/`: standards técnicos reutilizáveis do kit SDD.
+- `sdd/templates/`: modelos para inicializar documentos do workspace.
+- `sdd/schemas/`: documentacao sobre schemas e contratos operacionais.
+- `sdd/adapters/`: mapa dos pontos de entrada especificos de cada ferramenta.
+- `sdd/docs/ai/`: índices e instruções de entrada para assistentes.
+- `plugin/`: pacote instalável do SDD Workbench para VS Code.
+- `docs/input/inbox/`: fontes recebidas ainda sem domínio/feature identificados.
+- `docs/workspace/`: contexto específico do workspace.
+- `docs/input/<dominio>/<feature>/`: fontes temporárias já classificadas.
+- `docs/domains/<dominio>/<feature>/`: specification, análise, plano,
+  rastreabilidade, fontes originais e revisões da feature. Consulte
+  `docs/domains/README.md`.
+- `docs/plan/sdd-runs/`: registros de execução SDD operados pelo Workbench.
+
+As configuracoes descobertas automaticamente continuam em seus caminhos
+nativos na raiz (`.github/`, `.clinerules/`, `.continue/`, `.opencode/` e
+`CLAUDE.md`); elas encaminham para o conteudo compartilhado acima.
 
 ## Princípios
 
@@ -18,15 +39,25 @@ até a revisão e, quando aplicável, a implantação.
 
 ## Início da demanda
 
+Antes da primeira demanda, inicialize o contexto em
+`docs/workspace/workspace-context.md` copiando o
+[template de contexto](sdd/templates/workspace-context.md) e preenchendo os
+projetos e responsabilidades do workspace.
+
 1. Identifique a demanda, suas fontes e os responsáveis pelas decisões.
-2. Consulte o [manual do SDD](docs/ai/01-manual-sdd.md), o
-  [processo detalhado](docs/ai/03-specification-driven-development.md) e os
-  padrões técnicos aplicáveis em `docs/standards/`.
-3. Crie um registro em `docs/plan/sdd-runs/<run-id>.json`, seguindo o
-  [contrato do registro](docs/ai/04-sdd-execution-record.md) e o
-  [schema JSON](docs/ai/sdd-run.schema.json). Use um identificador único, sem
-  Jira key, e atualize o histórico a cada transição.
-4. Defina a rota da specification:
+2. Consulte o [manual do SDD](sdd/core/manual.md), o
+  [processo detalhado](sdd/core/lifecycle.md) e
+  os padrões técnicos aplicáveis em `sdd/standards/`.
+3. Consulte `sdd/config.json`. Se `sddWorkbench.enabled` estiver `true`, crie
+  um registro em `docs/plan/sdd-runs/<run-id>.json`, seguindo o
+  [contrato do registro](sdd/core/governance.md) e o fluxo de transições do
+  Workbench. Se estiver `false`, nao crie nem atualize um run; acompanhe os
+  gates na conversa. Em ambos os casos, nao presuma aprovacoes.
+4. Receba as fontes ainda não triadas em `docs/input/inbox/` (ou em
+  `docs/input/<dominio>/<feature>/` se já classificadas). Após a triagem,
+  preserve os originais utilizados em
+  `docs/domains/<dominio>/<feature>/sources/` e referencie-os na specification.
+5. Defina a rota da specification:
   - Reutilize uma specification aprovada e suficiente, com evidência da
     aprovação.
   - Para requisito bruto ou specification ausente/desatualizada, elabore uma
@@ -40,7 +71,8 @@ até a revisão e, quando aplicável, a implantação.
 1. **Specification:** confirme o comportamento esperado e os critérios de
   aceite. Aguarde aprovação funcional quando houver specification nova ou
   alterada.
-2. **Analysis:** registre requisitos, cenários, impactos, riscos e dúvidas; não
+2. **Analysis:** mapeie critérios aprovados para áreas afetadas, estado atual
+  com evidências, impactos, riscos e dúvidas; não replique requisitos nem
   implemente nesta etapa.
 3. **Implementation Plan:** defina componentes, alterações e testes previstos.
 4. **Plan Validation:** confira cobertura dos requisitos, ausência de escopo
@@ -59,48 +91,103 @@ até a revisão e, quando aplicável, a implantação.
 
 ## Registro e encerramento
 
-O run é a fonte de status e evidências da execução. Atualize o estado da etapa,
-`updatedAt` e o histórico em cada transição. Registre aprovador somente após
-confirmação explícita. Bloqueios, falhas e solicitações de mudança precisam de
-motivo; não avance enquanto um gate estiver pendente.
+Com o Workbench habilitado, o run é a fonte de status e evidências da execução.
+Atualize o estado da etapa, `updatedAt` e o histórico em cada transição.
+Registre aprovador somente após confirmação explícita. Com o Workbench
+desabilitado, acompanhe as etapas na conversa, sem persistir um run. Em ambos
+os casos, bloqueios, falhas e solicitações de mudança precisam de motivo; não
+avance enquanto um gate estiver pendente.
 
 ## Referências do processo
 
-- [Manual de uso do SDD](docs/ai/01-manual-sdd.md)
-- [Specification Driven Development](docs/ai/03-specification-driven-development.md)
-- [Contrato do registro de execução](docs/ai/04-sdd-execution-record.md)
-- [Orientações do PRD Writer](docs/ai/02-prd-writer.md)
+- [Manual de uso do SDD](sdd/core/manual.md)
+- [Specification Driven Development](sdd/core/lifecycle.md)
+- [Contrato do registro de execução](sdd/core/governance.md)
+- [Orientações do PRD Writer](sdd/agents/prd-writer.md)
 
 ## SDD Workbench
-Instale o plugin para controlar os passos do sdd: sdd-workbench-0.8.0.vsix
+Instale o [SDD Workbench 0.11.0](plugin/sdd-workbench-0.11.0.vsix) para
+consultar runs e usar as ferramentas do Copilot. As views sao somente leitura;
+as ferramentas nao aprovam etapas nem inferem evidencias.
+
+O uso do Workbench pelos agentes pode ser ligado ou desligado em
+`sdd/config.json`, pela chave `sddWorkbench.enabled`:
+
+- `true`: agentes usam o Workbench para operar os registros SDD.
+- `false`: agentes nao usam as tools/comandos e nao criam nem atualizam
+  `docs/plan/sdd-runs/`; continuam seguindo o processo e os gates na conversa,
+  sem persistencia do run. A extensao do VS Code continua instalada e ativa.
+
+O arquivo do template vem com a chave habilitada (`true`). Se o arquivo nao
+existir, o comportamento padrao tambem e habilitado; JSON invalido ou chave nao
+booleana deve ser corrigido antes de operar registros.
+
+Para desligar, altere o valor para `false`:
+
+```json
+{
+  "sddWorkbench": {
+    "enabled": false
+  }
+}
+```
 
 ## Uso com assistentes de IA
 
 As definições completas e compartilhadas de agentes e prompts ficam em
-`docs/ai/agents/` e `docs/ai/prompts/`. Edite esses arquivos como fonte
-canônica. Os arquivos em `.github/` e `.claude/` são adaptadores pequenos para
-que cada ferramenta descubra e invoque os mesmos papéis e fluxos; mantenha seus
-nomes, descrições e parâmetros alinhados com as definições canônicas.
+`sdd/agents/` e `sdd/workflows/`. Edite esses arquivos como fonte
+canônica. O arquivo `AGENTS.md` é o ponto de entrada compartilhado das
+instruções; os arquivos de cada ferramenta são adaptadores pequenos que
+encaminham para ele e para o conteúdo canônico. Evite duplicar regras entre
+assistentes.
 
 ### GitHub Copilot
 
-- As instruções iniciais ficam em `.github/copilot-instructions.md`.
-- Agentes aparecem no seletor do chat e podem ser chamados pelo nome; as
-  entradas no formato Claude ficam em `.claude/agents/`, reconhecido pelo VS
-  Code e pelo Claude Code.
+- As instruções iniciais ficam em `.github/copilot-instructions.md`; os agentes
+  e prompts adaptadores ficam em `.github/agents/` e `.github/prompts/`.
+- Agentes aparecem no seletor do chat e podem ser chamados pelo nome; os
+  adaptadores Copilot ficam em `.github/agents/`.
 - Prompts aparecem na lista de prompts ou ao digitar `/`; os adaptadores ficam
   em `.github/prompts/`.
 
-### Claude Code
-
-- As instruções iniciais são carregadas por `CLAUDE.md`, que importa
-  `.github/copilot-instructions.md`.
-- Subagentes ficam em `.claude/agents/` e podem ser mencionados pelo nome ou
-  delegados pelo Claude.
-- Prompts reutilizáveis ficam em `.claude/commands/` e são invocados como
-  comandos `/nome-do-comando`.
-
-Em ambos os assistentes, os adaptadores apontam para o conteúdo em `docs/ai/`;
+Os adaptadores apontam para o conteúdo em `sdd/agents/` e `sdd/workflows/`;
 ao alterar uma definição ou prompt, atualize ali a fonte canônica. Se mudar
 nome, descrição ou parâmetros usados para descoberta, atualize também o
 adaptador correspondente.
+
+### Claude Code
+
+- As instruções compartilhadas são carregadas por `CLAUDE.md`, que importa
+  `AGENTS.md`.
+- Os papeis e prompts SDD devem ser consultados em `sdd/agents/` e
+  `sdd/workflows/`.
+
+### Cline
+
+- As regras do workspace ficam em `.clinerules/` e encaminham para `AGENTS.md`.
+- Consulte os papeis e workflows canônicos em `sdd/agents/` e `sdd/workflows/`.
+
+### Continue
+
+- As regras persistentes ficam em `.continue/rules/` e encaminham para
+  `AGENTS.md`.
+- Consulte os papeis e workflows canônicos em `sdd/agents/` e `sdd/workflows/`.
+
+### Codex
+
+- `AGENTS.md` é o ponto de entrada; os adaptadores específicos ainda não foram
+  adicionados. Consulte os papéis e workflows compartilhados em `sdd/`.
+
+### OpenCode
+
+- Agentes e skills adaptadores ficam em `.opencode/agents/` e `.opencode/skills/`.
+- Consulte as instruções de integração em `sdd/adapters/opencode/README.md` e
+  as definições canônicas em `sdd/agents/` e `sdd/workflows/`.
+
+### Limite comum
+
+Quando a chave estiver habilitada, o fluxo de registro SDD depende das
+ferramentas SDD Workbench para persistir execuções. Se a integração necessária
+não estiver disponível no assistente ou na sessão, não edite os registros
+manualmente: reporte o bloqueio. Os adaptadores de instruções não instalam nem
+substituem essa integração.

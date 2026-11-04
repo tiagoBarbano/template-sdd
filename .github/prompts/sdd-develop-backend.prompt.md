@@ -5,7 +5,7 @@ agent: SDD Implementation Agent
 argument-hint: Informe projeto, diretorio, specification aprovada, run ID, escopo e restricoes.
 ---
 Leia e aplique as [instrucoes obrigatorias do workspace](../copilot-instructions.md).
-Siga o [prompt canonico de backend](../../sdd/docs/ai/prompts/sdd-develop-backend.prompt.md).
+Siga o [prompt canonico de backend](../../sdd/workflows/sdd-develop-backend.prompt.md).
 
 * **Projeto:** ${input:projectName:Nome do projeto}
 * **Diretorio:** ${input:projectDirectory:Diretorio do projeto}
