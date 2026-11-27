@@ -78,3 +78,29 @@ Apresente specification e plano utilizados, arquivos alterados, verificacoes e
 resultado da revisao. Inclua a matriz de standards/evidencias do gate compartilhado.
 Declare excecoes aprovadas e pendencias; nao declare DoD ou prontidao para
 producao quando houver criterio obrigatorio divergente ou nao verificado.
+
+---
+
+### Contrato de Saida (Workflow Contract)
+
+Ao finalizar sua acao, você deve produzir um bloco de status no final do documento que esta sendo gerado (ex: `plan.md` ou output do chat), seguindo este formato:
+
+```markdown
+### SDD Workflow State
+- workflow: develop-next-app
+- status: completed
+- inputs:
+  - specification: approved
+  - analysis: completed
+  - implementationPlan: approved
+- outputs:
+  - nextjs_code
+- result:
+  - impacted_components: []
+  - risks: []
+  - unresolved_questions: []
+  - out_of_scope: []
+- gate:
+  - status: ready_for_testing
+  - requires_approval: false
+```

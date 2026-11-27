@@ -19,12 +19,12 @@ mantem o padrao habilitado).
 
 Para iniciar uma demanda nova ou retomar uma execução com o Workbench habilitado:
 
-1. Leia `sdd/core/lifecycle.md`, `sdd/core/governance.md` e `sdd/agents/prd-writer.md`.
-2. Crie ou retome `docs/plan/sdd-runs/<run-id>.json`. Se o run-id não foi fornecido, gere um identificador slug único com projeto, demanda e data; nunca use Jira key. Em run novo, inicialize as nove etapas como `not_started` e registre no `history` a primeira transição para `specification.in_progress`.
-3. Antes de alterar um run existente, abra a versão atual e execute **SDD Workbench: Validate SDD Run Candidate** pela Command Palette ou pelo menu de contexto do JSON. Se falhar, pare e peça um checkpoint válido; não reordene nem repare o histórico por inferência. Prepare alterações em um candidato separado, com basename `<run-id>.json`, abra-o no VS Code e execute o mesmo comando. Só substitua o registro oficial após sucesso. Se falhar, preserve o original e descarte o candidato. O comando não salva nem corrige arquivos.
-4. Localize a specification funcional relacionada e confirme se está aprovada e cobre a demanda.
-5. Se o pedido for explicitamente recuperar o comportamento atual, delegue ao `SDD Reverse Agent` antes do PRD Writer. Produza baseline `as-is`, vincule evidências ao run, marque `specification.awaiting_approval` para revisão de fidelidade e pare. Após confirmação humana, registre `approved` com `reason` indicando aprovação somente de fidelidade; isso não aprova comportamento futuro nem autoriza implementação.
-6. Para comportamento desejado sem specification aprovada/suficiente, use o papel **PRD Writer** de `sdd/agents/prd-writer.md`: `in_progress` durante redação, `awaiting_approval` ao submeter e pause até aprovação humana. Nunca derive requisito `to-be` apenas de código/testes.
+1. Execute `/sdd-status` para validar a prontitude do ambiente e reporte qualquer estado BLOCKED ou NOT_CONFIGURED;
+2. Leia `sdd/core/lifecycle.md`, `sdd/core/governance.md` e `sdd/agents/prd-writer.md`.
+3. Crie ou retome `docs/plan/sdd-runs/<run-id>.json`. Se o run-id não foi fornecido, gere um identificador slug único com projeto, demanda e data; nunca use Jira key. Em run novo, inicialize as nove etapas como `not_started` e registre no `history` a primeira transição para `specification.in_progress`.
+4. Antes de alterar um run existente, abra a versão atual e execute **SDD Workbench: Validate SDD Run Candidate** pela Command Palette ou pelo menu de contexto do JSON. Se falhar, pare e peça um checkpoint válido; não reordene nem repare o histórico por inferência. Prepare alterações em um candidato separado, com basename `<run-id>.json`, abra-o no VS Code e execute o mesmo comando. Só substitua o registro oficial após sucesso. Se falhar, preserve o original e descarte o candidato. O comando não salva nem corrige arquivos.
+5. Localize a specification funcional relacionada e confirme se está aprovada e cobre a demanda.
+6. Se o pedido for explicitamente recuperar o comportamento atual, delegue ao `SDD Reverse Agent` antes do PRD Writer. Produza baseline `as-is`, vincule evidências ao run, marque `specification.awaiting_approval` para revisão de fidelidade e pare. Após confirmação humana, registre `approved` com `reason` indicando aprovação somente de fidelidade; isso não aprova comportamento futuro nem autoriza implementação.
 7. Se existir specification funcional aprovada e suficiente, reutilize-a; não invoque PRD Writer nem Reverse Agent sem necessidade.
 8. Somente após specification `to-be` aprovada e suficiente, delegue Analysis ao `SDD Analysis Agent`, informando run-id e fontes disponíveis.
 	Aguarde aprovacao da analise antes de planejar; aguarde
@@ -39,3 +39,26 @@ solicite-a antes de prosseguir.
 
 Run ID existente (se Workbench habilitado): use o identificador informado pelo
 usuario. Se nao houver, crie um run conforme o processo SDD.
+
+---
+### Contrato de Saida (Workflow Contract)
+
+Ao finalizar sua acao, você deve produzir um bloco de status no final do documento que esta sendo gerado (ex: output do chat), seguindo este formato:
+
+```markdown
+### SDD Workflow State
+- workflow: start
+- status: completed
+- inputs:
+  - demand: raw
+- outputs:
+  - initialization_summary
+- result:
+  - impacted_components: []
+  - risks: []
+  - unresolved_questions: []
+  - out_of_scope: []
+- gate:
+  - status: ready_for_specification
+  - requires_approval: false
+```

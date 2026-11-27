@@ -21,3 +21,27 @@ Não altere regras de negócio ou conteúdo funcional.
 
 Documento: use o arquivo ou artefato indicado pelo usuario. Se nao estiver
 disponivel, solicite-o antes de publicar.
+
+---
+### Contrato de Saida (Workflow Contract)
+
+Ao finalizar sua acao, você deve produzir um bloco de status no final do documento que esta sendo gerado (ex: output do chat), seguindo este formato:
+
+```markdown
+### SDD Workflow State
+- workflow: publish-confluence
+- status: completed
+- inputs:
+  - specification: approved
+  - traceability: completed
+- outputs:
+  - confluence_page_content
+- result:
+  - impacted_components: []
+  - risks: []
+  - unresolved_questions: []
+  - out_of_scope: []
+- gate:
+  - status: completed
+  - requires_approval: false
+```

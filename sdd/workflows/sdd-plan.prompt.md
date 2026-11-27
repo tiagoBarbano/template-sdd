@@ -36,3 +36,27 @@ Não implemente nem altere código ou testes nesta etapa.
 
 Specification ou requisito: use o artefato informado pelo usuario. Se estiver
 ausente, solicite-o e nao invente informacoes.
+
+---
+### Contrato de Saida (Workflow Contract)
+
+Ao finalizar sua acao, você deve produzir um bloco de status no final do documento que esta sendo gerado (ex: `plan.md`) ou no output do chat, seguindo este formato:
+
+```markdown
+### SDD Workflow State
+- workflow: plan
+- status: completed
+- inputs:
+  - specification: approved
+  - analysis: completed
+- outputs:
+  - plan.md
+- result:
+  - impacted_components: []
+  - risks: []
+  - unresolved_questions: []
+  - out_of_scope: []
+- gate:
+  - status: ready_for_validation
+  - requires_approval: true
+```

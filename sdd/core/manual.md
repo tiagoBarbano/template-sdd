@@ -269,6 +269,30 @@ fica registrado com motivo. Merge do PR nao e evidencia suficiente de deploy.
 Se implantacao estiver fora do escopo, use `not_applicable` somente com
 aprovador, motivo e evidencia; nunca declare `deployed` nesse caso.
 
+## Diagnóstico e Status do Ambiente
+
+O comando `/sdd-status` e as ferramentas de diagnostico permitem verificar a prontidade do ambiente para o processo SDD.
+
+O sistema avalia os seguintes itens:
+
+- **Configuracao:** Verifica se `sddWorkbench.enabled` esta definido em `sdd/config.json`.
+- **Contexto:** Verifica se `docs/workspace/workspace-context.md` foi inicializado e preenchido.
+- **Estado do Git:** Verifica se o diretorio de trabalho esta limpo.
+- **Agentes e Ferramentas:** Identifica se os adaptadores e agentes configurados estao acessiveis.
+- **Workbench:** Verifica se o plugin do SDD Workbench esta ativo e funcional.
+- **Persistencia:** Confirma se o sistema de registro de runs (JSON) e as tools de validacao estao operacionais.
+
+### Status de Prontitude
+
+O diagnostico retorna um dos seguintes estados:
+
+- **READY:** Todos os requisitos e ferramentas para o processo SDD estao configurados e operacionais.
+- **DEGRADED:** O processo SDD e possivel, mas algumas ferramentas (ex: Workbench) estao ausentes. O processo deve ser seguido manualmente.
+- **BLOCKED:** Requisitos criticos (como contexto do workspace ou arquivos core) estao faltando. O processo nao pode prosseguir ate que os itens sejam corrigidos.
+- **NOT_CONFIGURED:** O arquivo `sdd/config.json` ou a estrutura base do template nao foram encontrados.
+
+Use `/sdd-status` para validar o ambiente antes de iniciar uma nova demanda.
+
 ## Artefatos e localizacao
 
 | Artefato | Para que serve | Localizacao usual |

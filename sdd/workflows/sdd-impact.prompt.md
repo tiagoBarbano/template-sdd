@@ -29,3 +29,26 @@ Nao implemente codigo nem aprove documentos nesta atividade.
 
 Requisito: use a demanda informada pelo usuario. Se nao estiver disponivel,
 solicite-a antes de prosseguir.
+
+---
+### Contrato de Saida (Workflow Contract)
+
+Ao finalizar sua acao, você deve produzir um bloco de status no final do documento que esta sendo gerado (ex: `analysis.md` ou output do chat), seguindo este formato:
+
+```markdown
+### SDD Workflow State
+- workflow: impact
+- status: completed
+- inputs:
+  - specification: approved
+- outputs:
+  - impact.md
+- result:
+  - impacted_components: []
+  - risks: []
+  - unresolved_questions: []
+  - out_of_scope: []
+- gate:
+  - status: ready_for_analysis
+  - requires_approval: true
+```

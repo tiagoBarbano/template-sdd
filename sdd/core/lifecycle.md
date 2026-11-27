@@ -46,6 +46,18 @@ Caso exista conflito entre documentação e código existente, informe antes de 
 
 ---
 
+## Rotas de Execução
+
+O framework suporta três rotas de execucao baseadas na complexidade e risco da demanda:
+
+- **L1 — Quick Change:** Mudanças de baixo risco e baixo impacto (ex: correções de texto, UI simples, ajustes de configuração). O fluxo e simplificado para acelerar a entrega sem comprometer a seguranca.
+- **L2 — Standard Feature:** Funcionalidades padrao de negocio. Segue o fluxo completo de SDD para garantir analise de impacto, planejamento e rastreabilidade.
+- **L3 — Complex:** Mudanças arquiteturais, integrações complexas, novas tecnologias ou funcionalidades com alto impacto de risco. Requer o fluxo completo de SDD com revisoes ampliadas e documentos de decisao (ADRs) adicionais.
+
+A selecao da rota deve ser feita na triagem inicial. Se durante a `Analysis` (L1/L2) for identificado um risco arquitetural ou de seguranca nao previsto, a demanda deve ser escalada para a rota L3.
+
+---
+
 # Fluxo de Desenvolvimento
 
 ## Inicio e controle da execucao
@@ -380,3 +392,37 @@ Caso qualquer um desses critérios não seja atendido, informe explicitamente an
 
 Para instruções operacionais, exemplos e prompts, consulte o
 [Manual de Uso do SDD](manual.md).
+
+---
+
+## Matriz de Aplicabilidade
+
+A matriz abaixo define quais documentos e gates sao obrigatorios, simplificados
+ou condicionais para cada rota de execucao:
+
+| Artefato / Gate | L1 — Quick Change | L2 — Standard Feature | L3 — Complex |
+| :--- | :--- | :--- | :--- |
+| **Specification** | Obrigatorio (Simplificado) | Obrigatorio | Obrigatorio (Detalhado) |
+| **Analysis** | Opcional | Obrigatorio | Obrigatorio (Detalhado) |
+| **Implementation Plan** | Opcional | Obrigatorio | Obrigatorio |
+| **Architecture / ADR** | N/A | Conforme Necessidade | Obrigatorio (se aplicavel) |
+| **Risk Assessment** | Minimal | Obrigatorio | Obrigatorio (Detalhado) |
+| **Test Plan** | Obrigatorio | Obrigatorio | Obrigatorio |
+| **Traceability** | Simplificado | Obrigatorio | Completo |
+| **Code Review** | Obrigatorio | Obrigatorio | Obrigatorio |
+| **Security Review** | Condicional | Condicional | Obrigatorio (se aplicavel) |
+| **Deployment Evidence** | Condicional | Condicional | Obrigatorio (se aplicavel) |
+
+---
+
+## Escalamento de Rota
+
+Se durante a **Etapa 1 — Análise**, for detectado um risco arquitetural,
+de seguranca ou uma dependecia complexa nao prevista na triagem inicial, a
+demanda deve ser escalada para a rota **L3 — Complex**.
+
+O agente deve:
+1. Identificar o risco/complexidade;
+2. Documentar o motivo no `analysis.md`;
+3. Solicitar a aprovacao do responsavel para escalonamento;
+4. Seguir o fluxo de L3 a partir do ponto atual.

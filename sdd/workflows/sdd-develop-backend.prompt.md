@@ -126,3 +126,29 @@ resultado da revisao e pendencias. Inclua a matriz:
 Justifique itens nao aplicaveis e identifique excecoes com aprovador, escopo e
 evidencia existentes. Nao declare conformidade integral, DoD ou prontidao para
 producao se houver criterio obrigatorio divergente ou sem verificacao.
+
+---
+
+### Contrato de Saida (Workflow Contract)
+
+Ao finalizar sua acao, você deve produzir um bloco de status no final do documento que esta sendo gerado (ex: `plan.md` ou output do chat), seguindo este formato:
+
+```markdown
+### SDD Workflow State
+- workflow: develop-backend
+- status: completed
+- inputs:
+  - specification: approved
+  - analysis: completed
+  - implementationPlan: approved
+- outputs:
+  - backend_code
+- result:
+  - impacted_components: []
+  - risks: []
+  - unresolved_questions: []
+  - out_of_scope: []
+- gate:
+  - status: ready_for_testing
+  - requires_approval: false
+```

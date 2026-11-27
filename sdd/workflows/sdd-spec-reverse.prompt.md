@@ -404,3 +404,26 @@ A especificação deve responder:
 Run ID (se existente):
 
 ${input:runId:Informe o run-id ou deixe vazio para criar um}
+
+---
+### Contrato de Saida (Workflow Contract)
+
+Ao finalizar sua acao, você deve produzir um bloco de status no final do documento que esta sendo gerado (ex: output do chat), seguindo este formato:
+
+```markdown
+### SDD Workflow State
+- workflow: spec-reverse
+- status: completed
+- inputs:
+  - requirement: raw
+- outputs:
+  - baseline_as_is.md
+- result:
+  - impacted_components: []
+  - risks: []
+  - unresolved_questions: []
+  - out_of_scope: []
+- gate:
+  - status: ready_for_specification
+  - requires_approval: true
+```

@@ -217,3 +217,17 @@ externos. Ferramentas nao inferem estados por Git, arquivos, PR, CI/CD ou
 ambientes. As views do Workbench sao somente leitura; ferramentas guardadas
 podem persistir apenas transicoes explicitamente solicitadas e validadas pelo
 contrato.
+
+---
+
+## Escalamento de Rota
+
+Se durante a **Etapa 1 — Análise**, for detectado um risco arquitetural,
+de seguranca ou uma dependecia complexa nao prevista na triagem inicial, a
+demanda deve ser escalada para a rota **L3 — Complex**.
+
+O agente deve:
+1. Identificar o risco/complexidade;
+2. Documentar o motivo no `analysis.md`;
+3. Solicitar a aprovacao do responsavel para escalonamento;
+4. Seguir o fluxo de L3 a partir do ponto atual.
