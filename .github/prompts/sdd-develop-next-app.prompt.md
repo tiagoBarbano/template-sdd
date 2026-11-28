@@ -4,7 +4,7 @@ description: Desenvolve aplicações e funcionalidades Next.js seguindo o SDD, o
 agent: SDD Frontend Developer Agent
 argument-hint: Informe projeto, diretório, specification aprovada, run ID, escopo e restrições.
 ---
-Siga o prompt canônico em [sdd/docs/ai/prompts/sdd-develop-next-app.prompt.md](../../sdd/docs/ai/prompts/sdd-develop-next-app.prompt.md).
+Siga o prompt canônico em [sdd/workflows/sdd-develop-next-app.prompt.md](../../sdd/workflows/sdd-develop-next-app.prompt.md).
 
 * **Projeto:** ${input:projectName:Nome do projeto}
 * **Diretório:** ${input:projectDirectory:Diretório do projeto}
