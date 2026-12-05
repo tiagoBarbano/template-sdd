@@ -18,6 +18,13 @@ que a última entrada do changelog corresponda à versão do kit.
   `sdd-quality-audit`; com forwarders nos adaptadores de Copilot
   (`.github/agents/`) e OpenCode (`.opencode/agents/`) e registro em
   `sdd/docs/ai/instructions.md`.
+- Mais cinco agentes standalone de avaliação sob demanda, no mesmo padrão:
+  `sdd-reliability-resilience` (disponibilidade, backup, failover, RTO/RPO),
+  `sdd-observability-operations` (logs, métricas, tracing, alertas, runbooks),
+  `sdd-performance-scalability` (gargalos, banco, latência, capacidade),
+  `sdd-data-governance` (ownership, qualidade, linhagem, retenção) e
+  `sdd-license-compliance` (licenças, notices, procedência); com forwarders
+  nos adaptadores e registro em `sdd/docs/ai/instructions.md`.
 - `sdd/schemas/agent-result.schema.json`: envelope mínimo comum aos
   relatórios dos agentes standalone.
 - `sdd-kit/`: CLI (`sdd`) que instala o kit em um projeto escolhendo

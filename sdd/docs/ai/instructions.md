@@ -32,8 +32,23 @@ por padrão. Seus relatórios seguem o envelope comum em
   compatibilidade de contratos entre serviços e sistemas.
 - `sdd/agents/sdd-quality-audit.agent.md`: auditoria de qualidade,
   rastreabilidade e coerência arquitetural dos artefatos.
+- `sdd/agents/sdd-reliability-resilience.agent.md`: confiabilidade e
+  resiliência (disponibilidade, tolerância a falhas, backup, failover,
+  RTO/RPO).
+- `sdd/agents/sdd-observability-operations.agent.md`: observabilidade e
+  operações (logs, métricas, tracing, alertas, dashboards, health checks,
+  runbooks).
+- `sdd/agents/sdd-performance-scalability.agent.md`: performance e
+  escalabilidade (gargalos, banco de dados, concorrência, latência,
+  capacidade).
+- `sdd/agents/sdd-data-governance.agent.md`: governança de dados
+  (ownership, classificação, qualidade, linhagem, retenção, ciclo de vida).
+- `sdd/agents/sdd-license-compliance.agent.md`: licenças e procedência de
+  software (open source, atribuições, notices, compatibilidade, provenance).
 
 Use-os sob demanda, quando o contexto da tarefa pedir (ex.: antes de gates de
 implementação para segurança; quando o fluxo tratar de dados pessoais para
-LGPD; após mudanças de API ou contratos para integração).
+LGPD; após mudanças de API ou contratos para integração; antes de produção
+para resiliência, observabilidade e performance; ao adicionar dependências
+para licenças e procedência).
 

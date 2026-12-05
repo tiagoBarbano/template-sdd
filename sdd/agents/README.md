@@ -14,8 +14,8 @@ o processo SDD, seus gates e suas aprovações continuam sendo obrigatórios.
 
 | Ferramenta | Ponto de descoberta | Observação |
 |---|---|---|
-| GitHub Copilot | `.github/agents/*.agent.md` | 18 forwarders; `prd-writer` não tem forwarder (acionado via workflow/prompt) |
-| OpenCode | `.opencode/agents/*.md` | 19 forwarders; invocáveis como `@sdd-analysis` |
+| GitHub Copilot | `.github/agents/*.agent.md` | 23 forwarders; `prd-writer` não tem forwarder (acionado via workflow/prompt) |
+| OpenCode | `.opencode/agents/*.md` | 24 forwarders; invocáveis como `@sdd-analysis` |
 | Claude Code | `CLAUDE.md` | encaminha para este diretório |
 | Cline / Roo Code | `.clinerules/` | encaminha para este diretório |
 | Continue | `.continue/rules/` | encaminha para este diretório |
@@ -186,7 +186,7 @@ Jira.
 
 ## 5. Agentes standalone de avaliação
 
-Os cinco agentes abaixo são **independentes do lifecycle**: podem ser
+Os dez agentes abaixo são **independentes do lifecycle**: podem ser
 invocados a qualquer momento, não exigem o orquestrador nem resultados de
 outros agentes e operam **somente-leitura** por padrão (não alteram código,
 configuração nem infraestrutura).
@@ -275,6 +275,74 @@ arquitetural de um projeto ou de artefatos SDD selecionados.
   pode recomendar prontidão mas **não aprova nem libera** o sistema.
 - **Saída**: achados `QA-xxx`, matriz de rastreabilidade e recomendação de
   prontidão (`READY`, `READY_WITH_ACTIONS`, `NOT_READY`, `INDETERMINATE`).
+
+### `sdd-reliability-resilience.agent.md` — Reliability and Resilience Assessment
+
+Avalia disponibilidade, tolerância a falhas, recuperação, backup, failover,
+RTO e RPO.
+
+- **Quando usar**: sob demanda, antes de produção ou após mudanças de
+  infraestrutura, deployment ou dependências críticas.
+- **Método**: alvos e metas (SLOs, RTO/RPO), pontos únicos de falha,
+  redundância, backup/restore, failover/DR e capacidade.
+- **Cuidados**: distingue confiabilidade declarada de verificada (backup sem
+  restore testado não é recuperação comprovada); não executa failover ou
+  simulações sem autorização.
+- **Saída**: achados `REL-xxx` e postura de recuperação (RTO/RPO declarados
+  versus atingíveis).
+
+### `sdd-observability-operations.agent.md` — Observability and Operations Assessment
+
+Avalia logs, métricas, tracing, alertas, dashboards, health checks e runbooks.
+
+- **Quando usar**: sob demanda, para prontidão operacional e resposta a
+  incidentes.
+- **Método**: modos de falha mapeados contra sinais de detecção/diagnóstico;
+  revisão por dimensão (logs, métricas, tracing, alertas, health checks,
+  runbooks).
+- **Cuidados**: distingue instrumentação existente de efetiva; nunca reproduz
+  dados sensíveis encontrados em logs.
+- **Saída**: achados `OBS-xxx` e mapa de modos de falha detectáveis.
+
+### `sdd-performance-scalability.agent.md` — Performance and Scalability Assessment
+
+Analisa gargalos, banco de dados, concorrência, latência, throughput,
+capacidade e escalabilidade.
+
+- **Quando usar**: sob demanda, para caminhos críticos, consultas lentas ou
+  planejamento de capacidade.
+- **Método**: objetivos e caminho crítico, revisão estática de gargalos,
+  banco (índices, planos, contenção), concorrência e escalabilidade.
+- **Cuidados**: nunca reporta número de performance sem medição com ambiente
+  e método registrados; não executa testes de carga sem autorização.
+- **Saída**: achados `PERF-xxx` e bloco de medições disponíveis.
+
+### `sdd-data-governance.agent.md` — Data Governance Assessment
+
+Avalia ownership, classificação, qualidade, linhagem, retenção e ciclo de
+vida dos dados.
+
+- **Quando usar**: sob demanda, para confiança, conformidade e operação de
+  dados.
+- **Método**: inventário de classes (sem conteúdo), ownership, classificação,
+  qualidade, linhagem e retenção/ciclo de vida.
+- **Cuidados**: nunca reproduz dados reais; é apoio de engenharia/governança —
+  questões jurídicas e pessoais são escaladas (ver `sdd-lgpd`).
+- **Saída**: achados `DATA-xxx` e inventário de stores/classes.
+
+### `sdd-license-compliance.agent.md` — License and Provenance Compliance Assessment
+
+Analisa licenças open source, atribuições, notices, compatibilidade com
+políticas e procedência dos componentes.
+
+- **Quando usar**: sob demanda, ao adicionar dependências ou antes de
+  distribuição/release.
+- **Método**: inventário de componentes (diretos/transitivos/vendorizados),
+  identificação de licenças por evidência, compatibilidade com políticas,
+  obrigações de atribuição e procedência (pinning, integridade, typosquatting).
+- **Cuidados**: nunca infere licença sem evidência; **não é aconselhamento
+  jurídico** — riscos jurídicos são escalados para revisão humana.
+- **Saída**: achados `LIC-001`+ e cobertura de inventário de licenças.
 
 ---
 
