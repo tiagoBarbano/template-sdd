@@ -10,7 +10,7 @@ caminhos nativos exigidos pelas ferramentas; não os mova para esta pasta.
 | Claude Code | `CLAUDE.md` |
 | Cline | `.clinerules/` |
 | Continue | `.continue/rules/` |
-| Codex | `AGENTS.md` |
+| Codex | `AGENTS.md` e `.agents/skills/` |
 | OpenCode | `.opencode/agents/` e `.opencode/skills/` |
 
 Cada subpasta registra o estado e os arquivos de integração daquela ferramenta.

@@ -191,8 +191,12 @@ adaptador correspondente.
 
 ### Codex
 
-- `AGENTS.md` é o ponto de entrada; os adaptadores específicos ainda não foram
-  adicionados. Consulte os papéis e workflows compartilhados em `sdd/`.
+- `AGENTS.md` é o ponto de entrada sempre ativo (instalado com o núcleo do
+  kit); os workflows ficam disponíveis como skills em `.agents/skills/`, no
+  padrão aberto de agent skills, instaladas pela seleção `codex` no CLI
+  (invocação explícita com `$sdd-start`, por exemplo).
+- Consulte o estado da integração em `sdd/adapters/codex/README.md` e as
+  definições canônicas em `sdd/`.
 
 ### OpenCode
 

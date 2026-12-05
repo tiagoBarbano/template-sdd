@@ -37,6 +37,11 @@ class PlanTest(unittest.TestCase):
         self.assertIn(".github/copilot-instructions.md", files)
         self.assertNotIn(".github/workflows/ci.yml", files)
 
+    def test_codex_installs_agents_skills(self):
+        files = installer.plan(KIT_ROOT, ["codex"], [])
+        self.assertIn(".agents/skills/sdd-start/SKILL.md", files)
+        self.assertEqual(sum(1 for f in files if f.startswith(".agents/")), 9)
+
     def test_stack_filters_standards(self):
         files = installer.plan(KIT_ROOT, [], ["java"])
         self.assertIn("sdd/standards/backend/java-coding-standards.md", files)

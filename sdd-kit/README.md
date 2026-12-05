@@ -48,7 +48,7 @@ Flags de `init`/`update`:
 
 | Flag | Descrição |
 |------|-----------|
-| `-a, --assistant <lista>` | assistentes separados por vírgula (`copilot`, `claude`, `opencode`, `cline`, `continue`) |
+| `-a, --assistant <lista>` | assistentes separados por vírgula (`copilot`, `claude`, `opencode`, `codex`, `cline`, `continue`) |
 | `-s, --stack <lista>` | stacks separados por vírgula (`java`, `python`, `frontend`, `messaging`, `cache`) |
 | `--dry-run` | mostra o plano sem gravar arquivos |
 | `-y, --yes` | sem perguntas interativas |
@@ -60,8 +60,8 @@ Flags de `init`/`update`:
    `sdd/templates/`, `sdd/schemas/`, `sdd/scripts/`, `sdd/adapters/`,
    `sdd/docs/` e `AGENTS.md`.
 2. Instala os adaptadores apenas dos assistentes escolhidos (`.github/`,
-   `CLAUDE.md`, `.opencode/`, `.clinerules/`, `.continue/`). O workflow de CI
-   do kit (`.github/workflows/ci.yml`) não é copiado.
+   `CLAUDE.md`, `.opencode/`, `.agents/`, `.clinerules/`, `.continue/`). O
+   workflow de CI do kit (`.github/workflows/ci.yml`) não é copiado.
 3. Filtra os standards pela stack escolhida: `--stack java` instala apenas os
    standards Java + os genéricos (`ai/`, `architecture/`, `documentation/`,
    `quality/` sem complementos de stack). READMEs de categoria sem arquivos e

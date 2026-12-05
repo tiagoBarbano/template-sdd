@@ -61,6 +61,11 @@ ASSISTANTS = {
         "paths": [".opencode"],
         "exclude": [],
     },
+    "codex": {
+        "label": "Codex",
+        "paths": [".agents"],
+        "exclude": [],
+    },
     "cline": {
         "label": "Cline / Roo Code",
         "paths": [".clinerules"],

@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "plugin", "dist", "build"}
 # Adaptadores seguem o formato de cada ferramenta (frontmatter proprio, sem
 # H1 obrigatorio); continuam cobertos pela verificacao de links internos.
-ADAPTER_DIRS = {".github", ".opencode", ".clinerules", ".continue"}
+ADAPTER_DIRS = {".github", ".opencode", ".clinerules", ".continue", ".agents"}
 NAMING_ALLOWED = {"README", "AGENTS", "CLAUDE", "CHANGELOG", "LICENSE"}
 NAMING_RE = re.compile(r"^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$")
 QUALITY_REQUIRED = ["definition-of-done.md", "code-review.md"]

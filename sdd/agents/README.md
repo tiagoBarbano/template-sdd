@@ -19,7 +19,7 @@ o processo SDD, seus gates e suas aprovações continuam sendo obrigatórios.
 | Claude Code | `CLAUDE.md` | encaminha para este diretório |
 | Cline / Roo Code | `.clinerules/` | encaminha para este diretório |
 | Continue | `.continue/rules/` | encaminha para este diretório |
-| Codex | `AGENTS.md` | ponto de entrada comum do workspace |
+| Codex | `AGENTS.md` e `.agents/skills/` | ponto de entrada comum do workspace; skills dos workflows no padrão aberto de agent skills (`$sdd-*`) |
 
 Os forwarders não duplicam instruções: contêm apenas o metadado de
 descoberta (nome, descrição, dica de argumento) e o link para o papel

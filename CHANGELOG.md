@@ -58,6 +58,11 @@ que a última entrada do changelog corresponda à versão do kit.
   runs staged (`validate_run.py`) e a consistência do kit antes de cada
   commit — funciona sem GitHub Actions/CI remoto; repositórios sem o kit
   instalado são ignorados. Testes em `sdd-kit/tests/test_hooks.py`.
+- Adaptador Codex completado: skills dos workflows em `.agents/skills/`
+  (padrão aberto de agent skills, mesmo formato `SKILL.md` dos skills do
+  OpenCode), instaladas pela seleção `codex` no CLI; `AGENTS.md` continua
+  sendo o ponto de entrada sempre ativo. Estado da integração documentado em
+  `sdd/adapters/codex/README.md`.
 
 ### Alterado
 
