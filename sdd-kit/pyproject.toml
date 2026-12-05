@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sdd-kit"
+description = "CLI que instala e mantém o kit SDD (Specification-Driven Development) em projetos"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Tiago Barbano" }]
+keywords = ["sdd", "specification-driven-development", "ai-agents", "installer"]
+dynamic = ["version"]
+
+[project.scripts]
+sdd = "sdd_kit.cli:main"
+
+[tool.setuptools.dynamic]
+version = { file = "../sdd/VERSION" }
+
+[tool.setuptools.packages.find]
+include = ["sdd_kit*"]

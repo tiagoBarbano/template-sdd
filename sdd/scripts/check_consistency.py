@@ -2,7 +2,11 @@
 """Verifica a consistência estrutural do kit SDD.
 
 Uso:
-    python3 sdd/scripts/check_consistency.py
+    python3 sdd/scripts/check_consistency.py [--root PATH] [--skip-release-checks]
+
+    --root PATH             verifica a árvore em PATH (padrão: raiz do kit);
+    --skip-release-checks   ignora VERSION/CHANGELOG (usado pelo instalador em
+                            destinos, onde o kit é copiado sem CHANGELOG).
 
 Checagens executadas:
     1. H1 unico por arquivo Markdown (arquivos ponteiro "@..." sao ignorados);
@@ -23,6 +27,7 @@ Sai com codigo 0 quando tudo passa; 1 caso contrario, listando cada violacao.
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -186,6 +191,18 @@ def check_naming(path: Path, errors: list[str]) -> None:
 
 
 def main() -> int:
+    global ROOT
+    parser = argparse.ArgumentParser(description="Verifica a consistência estrutural do kit SDD.")
+    parser.add_argument("--root", type=Path, default=None, help="raiz a verificar (padrão: raiz do kit)")
+    parser.add_argument(
+        "--skip-release-checks",
+        action="store_true",
+        help="ignora VERSION/CHANGELOG (destinos instalados pelo sdd init)",
+    )
+    args = parser.parse_args()
+    if args.root is not None:
+        ROOT = args.root.resolve()
+
     errors: list[str] = []
     checked = 0
 
@@ -221,7 +238,8 @@ def main() -> int:
     if not run_validator.is_file():
         errors.append("sdd/schemas/validate_run.py: arquivo ausente")
 
-    check_version(errors)
+    if not args.skip_release_checks:
+        check_version(errors)
 
     if errors:
         for err in errors:

@@ -1,0 +1,216 @@
+"""Testes do instalador do kit SDD.
+
+Rode a partir da raiz do repo:
+    python3 -m unittest discover -s sdd-kit/tests -v
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+KIT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KIT_ROOT / "sdd-kit"))
+
+from sdd_kit import installer  # noqa: E402
+from sdd_kit import cli  # noqa: E402
+
+
+class PlanTest(unittest.TestCase):
+    def test_core_always_present(self):
+        files = installer.plan(KIT_ROOT, ["copilot"], [])
+        for rel in [
+            "AGENTS.md",
+            "sdd/core/governance.md",
+            "sdd/schemas/validate_run.py",
+            "docs/README.md",
+            "docs/workspace/workspace-context.md",
+        ]:
+            self.assertIn(rel, files)
+
+    def test_copilot_excludes_ci(self):
+        files = installer.plan(KIT_ROOT, ["copilot"], [])
+        self.assertIn(".github/copilot-instructions.md", files)
+        self.assertNotIn(".github/workflows/ci.yml", files)
+
+    def test_stack_filters_standards(self):
+        files = installer.plan(KIT_ROOT, [], ["java"])
+        self.assertIn("sdd/standards/backend/java-coding-standards.md", files)
+        self.assertIn("sdd/standards/backend/README.md", files)  # categoria usada
+        self.assertNotIn("sdd/standards/backend/python-coding-standards.md", files)
+        self.assertNotIn("sdd/standards/frontend/README.md", files)
+        self.assertNotIn("sdd/standards/frontend/nextjs-typescript.md", files)
+
+    def test_no_stack_installs_only_generic(self):
+        files = installer.plan(KIT_ROOT, [], [])
+        self.assertIn("sdd/standards/quality/definition-of-done.md", files)
+        self.assertNotIn("sdd/standards/cache/hardness-rules.md", files)
+        self.assertNotIn("sdd/standards/testing/README.md", files)
+
+    def test_unknown_selection_rejected(self):
+        with self.assertRaises(SystemExit):
+            installer.plan(KIT_ROOT, ["vim"], [])
+        with self.assertRaises(SystemExit):
+            installer.plan(KIT_ROOT, [], ["cobol"])
+
+
+class InstallTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.target = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_install_creates_files_and_manifest(self):
+        report = installer.install(
+            KIT_ROOT, self.target, ["copilot", "claude"], ["java"]
+        )
+        self.assertTrue(report["created"])
+        self.assertFalse(report["preserved"])
+        for rel in [
+            "AGENTS.md",
+            ".github/copilot-instructions.md",
+            "CLAUDE.md",
+            "sdd/core/governance.md",
+            "sdd/standards/backend/java-coding-standards.md",
+            "docs/plan/README.md",
+        ]:
+            self.assertTrue((self.target / rel).is_file(), rel)
+        manifest = json.loads(
+            (self.target / ".sdd" / "manifest.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["assistants"], ["copilot", "claude"])
+        self.assertEqual(manifest["stacks"], ["java"])
+        self.assertIn("sdd/core/governance.md", manifest["files"])
+
+    def test_install_is_idempotent(self):
+        installer.install(KIT_ROOT, self.target, [], [])
+        report = installer.install(KIT_ROOT, self.target, [], [])
+        self.assertEqual(report["created"], [])
+        self.assertEqual(report["preserved"], [])
+
+    def test_existing_local_content_is_preserved(self):
+        (self.target / "AGENTS.md").parent.mkdir(parents=True, exist_ok=True)
+        (self.target / "AGENTS.md").write_text("conteúdo do usuário", encoding="utf-8")
+        report = installer.install(KIT_ROOT, self.target, [], [])
+        self.assertIn("AGENTS.md", report["preserved"])
+        self.assertEqual(
+            (self.target / "AGENTS.md").read_text(encoding="utf-8"),
+            "conteúdo do usuário",
+        )
+
+    def test_update_without_changes_is_noop(self):
+        installer.install(KIT_ROOT, self.target, [], ["java"])
+        report = installer.install(KIT_ROOT, self.target, [], ["java"], update=True)
+        self.assertEqual(report["updated"], [])
+        self.assertEqual(report["preserved"], [])
+        self.assertEqual(report["created"], [])
+
+    def test_update_refreshes_kit_files_and_preserves_edits(self):
+        installer.install(KIT_ROOT, self.target, [], [])
+        manifest_path = self.target / ".sdd" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        # Simula versão antiga do kit: conteúdo modificado E manifesto
+        # registrando esse conteúdo (como ficaria após um update anterior).
+        gov = self.target / "sdd" / "core" / "governance.md"
+        gov.write_text("versão antiga", encoding="utf-8")
+        import hashlib
+
+        gov_hash = hashlib.sha256(gov.read_bytes()).hexdigest()
+        manifest["files"]["sdd/core/governance.md"] = gov_hash
+        # Origem do kit também diverge: simula que o kit mudou de versão.
+        manifest["sources"]["sdd/core/governance.md"] = "hash-do-kit-anterior"
+        # E uma edição local do usuário em outro arquivo.
+        agents = self.target / "AGENTS.md"
+        agents.write_text("edição local", encoding="utf-8")
+        manifest_path.write_text(
+            json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
+        )
+
+        report = installer.install(
+            KIT_ROOT, self.target, [], [], update=True
+        )
+        self.assertIn("sdd/core/governance.md", report["updated"])
+        self.assertIn("AGENTS.md", report["preserved"])
+        self.assertNotIn("versão antiga", gov.read_text(encoding="utf-8"))
+        self.assertEqual(agents.read_text(encoding="utf-8"), "edição local")
+
+    def test_dry_run_writes_nothing(self):
+        report = installer.install(
+            KIT_ROOT, self.target, ["copilot"], [], dry_run=True
+        )
+        self.assertTrue(report["created"])
+        self.assertEqual(list(self.target.iterdir()), [])
+
+    def test_standards_readmes_have_no_orphan_links(self):
+        installer.install(KIT_ROOT, self.target, [], ["java"])
+        backend = (self.target / "sdd" / "standards" / "backend" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("java-coding-standards.md", backend)
+        self.assertNotIn("python-coding-standards.md", backend)
+        self.assertNotIn("python-aiohttp-client.md", backend)  # messaging não instalado
+        testing = (self.target / "sdd" / "standards" / "testing" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("java-test-strategy.md", testing)
+        self.assertNotIn("python-pytest.md", testing)
+        top = (self.target / "sdd" / "standards" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("[ai/](./ai/)", top)
+        self.assertNotIn("[frontend/](./frontend/)", top)
+        self.assertNotIn("[cache/](./cache/)", top)
+
+
+class WizardTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.target = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+
+    def _run_wizard(self, answers: list[str]) -> int:
+        with mock.patch("builtins.input", side_effect=answers):
+            return cli.main(["--kit", str(KIT_ROOT), "wizard"])
+
+    def test_wizard_installs_selected(self):
+        code = self._run_wizard(
+            [
+                str(self.target),
+                "1",      # copilot
+                "1,3",    # java + frontend
+                "s",
+            ]
+        )
+        self.assertEqual(code, 0)
+        self.assertTrue((self.target / "AGENTS.md").is_file())
+        self.assertTrue(
+            (self.target / "sdd/standards/testing/playwright-e2e.md").is_file()
+        )
+        self.assertNotIn("python-pytest.md", [p.name for p in (self.target / "sdd/standards/testing").iterdir()])
+
+    def test_wizard_cancel_writes_nothing(self):
+        code = self._run_wizard([str(self.target), "1", "1", "n"])
+        self.assertEqual(code, 1)
+        self.assertEqual(list(self.target.iterdir()), [])
+
+    def test_wizard_rejects_invalid_then_accepts(self):
+        code = self._run_wizard(
+            [
+                str(self.target),
+                "xx",     # inválido -> repergunta
+                "2",      # claude
+                "5",      # cache
+                "s",
+            ]
+        )
+        self.assertEqual(code, 0)
+        self.assertTrue((self.target / "CLAUDE.md").is_file())
+        self.assertTrue(
+            (self.target / "sdd/standards/cache/hardness-rules.md").is_file()
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -18,6 +18,8 @@ até a revisão e, quando aplicável, a implantação.
   `validate_run.py` e fixtures de regressão.
 - `sdd/scripts/`: verificador de consistência do kit
   (`check_consistency.py`).
+- `sdd-kit/`: CLI (`sdd`) que instala este kit em um projeto escolhendo
+  assistente, stack e pasta de destino.
 - `sdd/adapters/`: mapa dos pontos de entrada específicos de cada ferramenta.
 - `sdd/docs/ai/`: índices e instruções de entrada para assistentes.
 - `docs/input/inbox/`: fontes recebidas ainda sem domínio/feature identificados.
@@ -32,6 +34,20 @@ até a revisão e, quando aplicável, a implantação.
 As configurações descobertas automaticamente continuam em seus caminhos
 nativos na raiz (`.github/`, `.clinerules/`, `.continue/`, `.opencode/` e
 `CLAUDE.md`); elas encaminham para o conteúdo compartilhado acima.
+
+## Instalação em projetos
+
+Além de usar este repositório diretamente como template de workspace, é
+possível instalar o kit em um projeto existente com o CLI `sdd-kit`:
+
+```bash
+python3 sdd-kit/sdd_kit init ./meu-projeto --assistant copilot --stack java
+```
+
+O instalador possui um modo guiado (`python3 sdd-kit/sdd_kit wizard`) e
+também aceita flags: seleciona assistente e stack, preserva edições locais e
+registra a instalação em `.sdd/manifest.json` (que habilita `sdd update`).
+Detalhes em [`sdd-kit/README.md`](sdd-kit/README.md).
 
 ## Princípios
 

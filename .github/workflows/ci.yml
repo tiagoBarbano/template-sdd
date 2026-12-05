@@ -32,3 +32,6 @@ jobs:
 
       - name: Validador de run (fixture válida deve passar)
         run: python3 sdd/schemas/validate_run.py sdd/schemas/testdata/minimal-valid-run.json
+
+      - name: Testes do instalador (sdd-kit)
+        run: python3 -m unittest discover -s sdd-kit/tests
