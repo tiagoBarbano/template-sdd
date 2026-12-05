@@ -59,6 +59,17 @@ que a última entrada do changelog corresponda à versão do kit.
   commit — funciona sem GitHub Actions/CI remoto; repositórios sem o kit
   instalado são ignorados. Testes em `sdd-kit/tests/test_hooks.py`.
 
+### Alterado
+
+- `sdd/agents/prd-writer.md` dividido (1379 → 825 linhas): o papel canônico
+  permanece no arquivo e o guia de redação seção a seção da specification foi
+  extraído para `sdd/docs/specification-writing-guide.md`, eliminando a
+  duplicação do esqueleto de 20 seções (agora referenciado via
+  `sdd/templates/specification.md` e `sdd/schemas/specification.schema.md`).
+  Os exemplos do guia passaram a usar os identificadores do contrato do kit
+  (`REQ-###` em vez de `RF-###`), alinhados a
+  `sdd/schemas/specification.schema.md`.
+
 ## [1.0.0] - 2026-12-05
 
 Primeira versão totalmente padronizada do kit: nomenclatura em inglês

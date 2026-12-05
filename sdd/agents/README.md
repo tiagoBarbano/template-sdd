@@ -61,6 +61,11 @@ uma especificação funcional estruturada, clara, rastreável e adequada ao SDD.
 - **Princípios**: parte das fontes reais (pesquisa antes de criar), trata a
   Specification como fonte de verdade e registra a origem do conteúdo.
 - **Resultado**: especificação funcional em `docs/domains/<dominio>/<feature>/`.
+- **Redação**: guia seção a seção em
+  [`sdd/docs/specification-writing-guide.md`](../docs/specification-writing-guide.md);
+  estrutura canônica no template
+  [`sdd/templates/specification.md`](../templates/specification.md) e contrato
+  em [`sdd/schemas/specification.schema.md`](../schemas/specification.schema.md).
 
 ### `sdd-specification.agent.md` — SDD Specification Agent
 
