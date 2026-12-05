@@ -8,36 +8,34 @@ A especificação funcional é a única fonte de verdade para os requisitos de n
 
 Nunca implemente uma funcionalidade diretamente a partir de um pedido do usuário sem antes analisar sua especificação.
 
-O perfil padrao e `full`. Use `workflow: "lightweight"` somente para correcoes
+O perfil padrão e `full`. Use `workflow: "lightweight"` somente para correcoes
 localizadas elegiveis segundo o Manual SDD, vinculadas a uma specification
 aprovada existente. Analysis, Implementation Plan, Plan Validation e
-Traceability podem ser dispensadas explicitamente; implementacao, testes,
-revisao independente, revisao humana do PR e registro de deploy continuam
-obrigatorios conforme aplicavel.
+Traceability podem ser dispensadas explicitamente; implementação, testes,
+revisão independente, revisão humana do PR e registro de deploy continuam
+obrigatórios conforme aplicável.
 
 ## Registro da Execução
 
-Quando `sddWorkbench.enabled` estiver `true` em `sdd/config.json`, cada demanda
-deve possuir um registro SDD versionado em
+Cada demanda deve possuir um registro SDD versionado em
 `docs/plan/sdd-runs/<run-id>.json`, conforme o contrato da
-[execucao SDD](governance.md). Se estiver `false`, nao crie nem
-atualize registros; siga o processo e os gates sem persistencia de run.
-A execucao SDD e responsavel por atualizar etapas, estados, aprovadores, datas e
-evidencias durante o fluxo. Ferramentas podem validar e persistir transicoes
-explicitamente solicitadas, mas nao definem o processo nem inferem aprovacoes.
+[execução SDD](governance.md). O registro é mantido diretamente pelos
+agentes: eles atualizam etapas, estados, aprovadores, datas e evidências
+durante o fluxo, validando o arquivo com `sdd/schemas/validate_run.py`.
+Nenhuma ferramenta externa define o processo nem infere aprovações.
 
-Com o registro habilitado, crie-o ao iniciar a analise e atualize-o em cada
-transicao. Nunca marque uma aprovacao sem confirmacao explicita do aprovador,
-nem declare `deployed` sem ambiente, versao e evidencia. Se nao puder persistir
-a transicao, reporte a falha e nao declare o estado como registrado.
+Crie-o ao iniciar a análise e atualize-o em cada transição. Nunca marque uma
+aprovação sem confirmação explícita do aprovador, nem declare `deployed` sem
+ambiente, versão e evidência. Se não puder persistir a transição, reporte a
+falha e não declare o estado como registrado.
 
 ---
 
-# Documentos de Entrada
+## Documentos de Entrada
 
 Antes de iniciar qualquer implementação, leia obrigatoriamente:
 
-- `sdd/docs/ai/00-instructions.md`
+- `sdd/docs/ai/instructions.md`
 - `sdd/standards/*`
 - `docs/domains/<dominio>/<feature>/specification.md`
 - `docs/domains/<dominio>/<feature>/sources/*` quando houver fontes anexas
@@ -46,67 +44,64 @@ Caso exista conflito entre documentação e código existente, informe antes de 
 
 ---
 
-# Fluxo de Desenvolvimento
+## Fluxo de Desenvolvimento
 
-## Inicio e controle da execucao
+### Início e controle da execução
 
-Antes de iniciar uma demanda, consulte `sdd/config.json`. Quando
-`sddWorkbench.enabled` estiver `true`, crie
+Antes de iniciar uma demanda, crie
 `docs/plan/sdd-runs/<run-id>.json` conforme a
-[documentacao canonica do registro SDD](governance.md). O registro
-versionado e a fonte SDD dos status e evidencias; a execucao/agente responsavel
-atualiza o registro a cada transicao. As views do Workbench sao somente leitura;
-as ferramentas guardadas podem validar, consultar, criar e registrar transicoes
-explicitamente solicitadas. Elas nao definem o processo nem inferem aprovacoes,
-evidencias ou timestamps. Quando `enabled` estiver `false`, nao crie nem altere
-o registro, nao use ferramentas do Workbench e acompanhe os gates na conversa.
+[documentação canônica do registro SDD](governance.md). O registro
+versionado e a fonte SDD dos status e evidências; o agente responsável
+atualiza o registro a cada transição e o valida com
+`sdd/schemas/validate_run.py`. Nenhuma ferramenta externa define o processo nem
+infere aprovações, evidências ou timestamps.
 
-Nao inclua Jira IDs, historias, status ou dados sincronizados. Nenhuma aprovacao
-pode ser inferida: registre aprovador, data e evidencia somente apos confirmacao
-humana. Se uma transicao nao puder ser salva, informe a falha e nao declare o
+Não inclua Jira IDs, histórias, status ou dados sincronizados. Nenhuma aprovação
+pode ser inferida: registre aprovador, data e evidência somente após confirmação
+humana. Se uma transição não puder ser salva, informe a falha e não declare o
 estado como persistido.
 
-## Etapa 0 — Specification
+### Etapa 0 — Specification
 
-Antes da analise, localize a specification funcional da demanda e verifique se
-esta aprovada e atual. Siga uma das duas rotas:
+Antes da análise, localize a specification funcional da demanda e verifique se
+está aprovada e atual. Siga uma das duas rotas:
 
 1. **Specification aprovada e suficiente:** vincule-a ao run. Registre como
-	`approved` somente se houver evidencia de aprovacao; nao deduza pelo nome,
-	conteudo ou existencia do arquivo. Nao acione o PRD Writer sem necessidade.
+	`approved` somente se houver evidência de aprovação; não deduza pelo nome,
+	conteúdo ou existência do arquivo. Não acione o PRD Writer sem necessidade.
 2. **Requisito bruto, specification ausente ou desatualizada:** acione o papel
 	**PRD Writer** definido em `sdd/agents/prd-writer.md` para criar ou atualizar a
-	specification funcional. O PRD Writer produz um rascunho, nao aprova nem
-	implementa. Registre `specification.in_progress` durante a elaboracao,
-	`awaiting_approval` ao submeter e `approved` somente apos confirmacao humana.
+	specification funcional. O PRD Writer produz um rascunho, não aprova nem
+	implementa. Registre `specification.in_progress` durante a elaboração,
+	`awaiting_approval` ao submeter e `approved` somente após confirmação humana.
 
-Se a solicitacao for explicitamente reconstruir/documentar o comportamento
+Se a solicitação for explicitamente reconstruir/documentar o comportamento
 implementado, acione **SDD Reverse Agent** antes dessas rotas. Ele produz uma
-baseline `as-is`, classificada por evidencias, e submete-a a revisao de
-fidelidade (`awaiting_approval`). Essa revisao nao define comportamento futuro.
-Nao acione PRD Writer a partir de codigo/testes isolados e nao avance para uma
-implementacao desejada enquanto nao houver fonte funcional/decisao de Produto e
+baseline `as-is`, classificada por evidências, e submete-a a revisão de
+fidelidade (`awaiting_approval`). Essa revisão não define comportamento futuro.
+Não acione PRD Writer a partir de código/testes isolados e não avance para uma
+implementação desejada enquanto não houver fonte funcional/decisão de Produto e
 specification `to-be` aprovada. O PRD Writer entra somente quando essa fonte de
-produto estiver disponivel.
+produto estiver disponível.
 
 Se a fidelidade da baseline for confirmada, registre `specification.approved`
-com `reason` deixando claro que e aprovacao de fidelidade `as-is`, nao aprovacao
-funcional `to-be`. Isso encerra apenas a recuperacao documental. Implementacao
-continua bloqueada ate existir uma specification funcional `to-be` aprovada.
+com `reason` deixando claro que e aprovação de fidelidade `as-is`, não aprovação
+funcional `to-be`. Isso encerra apenas a recuperação documental. Implementação
+continua bloqueada até existir uma specification funcional `to-be` aprovada.
 
-Se a alteracao for somente tecnica, mas a specification funcional aprovada
-continuar suficiente, nao reescreva a specification; registre a justificativa
-no run/analise e prossiga para analise apos confirmar o gate. O **SDD
-Specification Agent** pode estruturar/atualizar documentos SDD tecnicos, mas nao
+Se a alteração for somente técnica, mas a specification funcional aprovada
+continuar suficiente, não reescreva a specification; registre a justificativa
+no run/análise e prossiga para análise após confirmar o gate. O **SDD
+Specification Agent** pode estruturar/atualizar documentos SDD técnicos, mas não
 substitui o PRD Writer quando falta definir o que o produto deve fazer.
 
-## Etapa 1 — Análise
+### Etapa 1 — Análise
 
 Objetivo:
 
-Mapear como os criterios da specification funcional aprovada se relacionam com
-o sistema existente. A specification e a fonte normativa unica para
-comportamento esperado, regras de negocio e criterios de aceite; a analise nao
+Mapear como os critérios da specification funcional aprovada se relacionam com
+o sistema existente. A specification e a fonte normativa única para
+comportamento esperado, regras de negócio e critérios de aceite; a análise não
 os duplica nem acrescenta requisitos.
 
 Gerar:
@@ -117,37 +112,37 @@ docs/domains/<dominio>/<feature>/analysis.md
 
 ```
 
-O documento deve conter, conforme aplicavel:
+O documento deve conter, conforme aplicável:
 
-- referencia a specification aprovada e IDs dos criterios pertinentes;
-- mapa de criterios para areas, componentes, contratos e integracoes afetados;
-- comportamento atual relevante, com evidencias verificaveis em codigo, testes
-	ou documentacao;
-- impactos tecnicos, dependencias, restricoes e riscos com evidencia;
-- alternativas tecnicas relevantes que precisam de avaliacao no plano, sem
+- referência a specification aprovada e IDs dos critérios pertinentes;
+- mapa de critérios para áreas, componentes, contratos e integrações afetados;
+- comportamento atual relevante, com evidências verificáveis em código, testes
+	ou documentação;
+- impactos técnicos, dependências, restrições e riscos com evidência;
+- alternativas técnicas relevantes que precisam de avaliação no plano, sem
 	escolher arquitetura nesta etapa;
-- lacunas, conflitos ou decisoes pendentes, indicando quem deve resolve-los.
+- lacunas, conflitos ou decisões pendentes, indicando quem deve resolve-los.
 
-Separe fatos observados de interpretacoes. Se a analise revelar comportamento
-esperado ausente, contraditorio ou ambiguo, registre a questao e interrompa a
-etapa dependente. Atualize a specification somente apos decisao do responsavel
-funcional e nova aprovacao; nao resolva a lacuna introduzindo um requisito na
-analise.
+Separe fatos observados de interpretações. Se a análise revelar comportamento
+esperado ausente, contraditorio ou ambíguo, registre a questão e interrompa a
+etapa dependente. Atualize a specification somente após decisão do responsável
+funcional e nova aprovação; não resolva a lacuna introduzindo um requisito na
+análise.
 
 Não implemente código nesta etapa.
 
-Gate: os criterios aprovados estao mapeados para as areas afetadas? Os fatos do
-estado atual tem evidencia? Riscos, conflitos e decisoes pendentes estao
-explicitos, sem requisito funcional novo ou duplicado?
+Gate: os critérios aprovados estão mapeados para as áreas afetadas? Os fatos do
+estado atual tem evidência? Riscos, conflitos e decisões pendentes estão
+explícitos, sem requisito funcional novo ou duplicado?
 
-Apos Specification estar aprovada e vinculada, marque `analysis` como
-`in_progress`. Ao concluir a analise, vincule o documento e atualize a etapa
-para `awaiting_approval`; somente uma confirmacao humana permite marcar
+Após Specification estar aprovada e vinculada, marque `analysis` como
+`in_progress`. Ao concluir a análise, vincule o documento e atualize a etapa
+para `awaiting_approval`; somente uma confirmação humana permite marcar
 `approved`.
 
 ---
 
-## Etapa 2 — Planejamento
+### Etapa 2 — Planejamento
 
 Objetivo:
 
@@ -163,14 +158,14 @@ docs/domains/<dominio>/<feature>/implementation-plan.md
 
 O plano deve conter:
 
-- arquitetura proposta em nivel suficiente para explicar componentes, fronteiras,
-	fluxos de dados e integracoes afetados;
-- alternativas tecnicas viaveis consideradas e justificativa da opcao escolhida,
+- arquitetura proposta em nível suficiente para explicar componentes, fronteiras,
+	fluxos de dados e integrações afetados;
+- alternativas técnicas viáveis consideradas e justificativa da opção escolhida,
 	incluindo trade-offs relevantes de complexidade, custo, desempenho,
-	escalabilidade e operacao;
-- riscos tecnicos, modos de falha e limites conhecidos, com mitigacoes, controles
-	ou decisoes pendentes e seus responsaveis, incluindo seguranca e escalabilidade
-	quando aplicaveis;
+	escalabilidade e operação;
+- riscos técnicos, modos de falha e limites conhecidos, com mitigações, controles
+	ou decisões pendentes e seus responsáveis, incluindo segurança e escalabilidade
+	quando aplicáveis;
 - componentes envolvidos;
 - classes novas;
 - classes alteradas;
@@ -185,25 +180,25 @@ O plano deve conter:
 - estratégia de testes.
 
 Justifique decisões arquiteturais relevantes.
-Avalie as alternativas quando houver mais de uma opcao tecnica viavel. Se uma
-restricao aprovada determinar a solucao ou nao houver alternativa real, registre
-essa justificativa. Nao invente metricas, riscos ou mitigacoes; registre
-incertezas e bloqueie a aprovacao do plano quando uma lacuna critica impedir a
-avaliacao. Mantenha requisitos funcionais e decisoes aprovadas na Specification;
-nao promova uma preferencia tecnica a requisito de produto.
+Avalie as alternativas quando houver mais de uma opção técnica viável. Se uma
+restrição aprovada determinar a solução ou não houver alternativa real, registre
+essa justificativa. Não invente métricas, riscos ou mitigações; registre
+incertezas e bloqueie a aprovação do plano quando uma lacuna crítica impedir a
+avaliação. Mantenha requisitos funcionais e decisões aprovadas na Specification;
+não promova uma preferencia técnica a requisito de produto.
 
-Registre a specification e a analise como artefatos vinculados. Marque
+Registre a specification e a análise como artefatos vinculados. Marque
 `implementationPlan` como `awaiting_approval` ao submeter o plano e aguarde a
-aprovacao humana do responsavel tecnico. Somente depois de
+aprovação humana do responsável técnico. Somente depois de
 `implementationPlan.approved`, inicie `planValidation.in_progress`.
-Aprovacao do plano nao substitui a aprovacao da validacao nem autoriza implementar.
+Aprovação do plano não substitui a aprovação da validação nem autoriza implementar.
 
 ---
 
-## Etapa 3 — Validação
+### Etapa 3 — Validação
 
-Pre-condicao: `implementationPlan.approved`. Mantenha `planValidation` como
-`not_started` enquanto o plano aguarda aprovacao. Ao iniciar a comparacao,
+Pré-condição: `implementationPlan.approved`. Mantenha `planValidation` como
+`not_started` enquanto o plano aguarda aprovação. Ao iniciar a comparacao,
 registre `planValidation.in_progress`.
 
 Compare o plano com a especificação e com o mapa de impactos da análise. Use a
@@ -215,20 +210,20 @@ Confirme que:
 - todos os requisitos estão cobertos;
 - nenhuma funcionalidade extra será implementada;
 - nenhuma regra de negócio foi omitida;
-- alternativas tecnicas e trade-offs relevantes foram considerados, ou sua
-	nao aplicabilidade foi justificada;
-- riscos, limites e mitigacoes tecnicas relevantes estao registrados, com
-	lacunas e responsaveis explicitados.
+- alternativas técnicas e trade-offs relevantes foram considerados, ou sua
+	não aplicabilidade foi justificada;
+- riscos, limites e mitigações técnicas relevantes estão registrados, com
+	lacunas e responsáveis explicitados.
 
 Caso exista qualquer inconsistência, interrompa a implementação.
 
-Ao concluir a comparacao, vincule a evidencia e marque
-`planValidation.awaiting_approval`; somente a confirmacao humana autoriza
+Ao concluir a comparacao, vincule a evidência e marque
+`planValidation.awaiting_approval`; somente a confirmação humana autoriza
 `planValidation.approved`.
 
 ---
 
-## Etapa 4 — Implementação
+### Etapa 4 — Implementação
 
 Implemente apenas o que está previsto em:
 
@@ -247,12 +242,12 @@ Reutilize componentes existentes sempre que possível.
 Evite alterações fora do escopo.
 
 Marque `implementation` como `in_progress` somente depois dos gates documentais
-necessarios estarem `approved`; marque `completed` quando o escopo aprovado
-estiver implementado e a evidencia de codigo estiver vinculada.
+necessários estarem `approved`; marque `completed` quando o escopo aprovado
+estiver implementado e a evidência de código estiver vinculada.
 
 ---
 
-## Etapa 5 — Testes
+### Etapa 5 — Testes
 
 Implemente os testes necessários para validar a funcionalidade.
 
@@ -265,13 +260,13 @@ Sempre considerar:
 
 Todo requisito funcional deve possuir pelo menos um teste correspondente.
 
-Registre `testing` como `in_progress` durante a execucao e `completed` somente
+Registre `testing` como `in_progress` durante a execução e `completed` somente
 quando os testes requeridos tiverem resultado documentado. Falha, bloqueio ou
-verificacao indisponivel devem permanecer explicitos no registro e na evidencia.
+verificação indisponível devem permanecer explícitos no registro e na evidência.
 
 ---
 
-## Etapa 6 — Rastreabilidade
+### Etapa 6 — Rastreabilidade
 
 Atualize:
 
@@ -298,17 +293,17 @@ Exemplo:
 | REQ-001 | CustomerService | CustomerServiceTest |
 
 Atualize `traceability` no run para `in_progress`; marque `completed` quando a
-matriz estiver atualizada e o checklist preenchido, com referencias/evidencias
-ou justificativas para itens nao aplicaveis.
+matriz estiver atualizada e o checklist preenchido, com referências/evidências
+ou justificativas para itens não aplicáveis.
 
 ---
 
-## Etapa 7 — Revisão
+### Etapa 7 — Revisão
 
-Antes da revisao local, delegue revisao independente ao SDD Review Agent em uma
-sessao nova, sem historico ou conclusoes do implementador. Forneca somente a
-specification, o diff, os testes e os standards relevantes. Registre o relatorio
-como evidencia; ele nao substitui a aprovacao humana do PR nem define
+Antes da revisão local, delegue revisão independente ao SDD Review Agent em uma
+sessão nova, sem histórico ou conclusoes do implementador. Forneca somente a
+specification, o diff, os testes e os standards relevantes. Registre o relatório
+como evidência; ele não substitui a aprovação humana do PR nem define
 `codeReview.approved`.
 
 Execute uma revisão utilizando:
@@ -325,10 +320,10 @@ Verifique:
 - testes;
 - aderência aos padrões.
 
-Esta revisao local/pre-PR nao equivale a aprovacao humana do Pull Request; ainda
-nao marque `codeReview.approved`.
+Esta revisão local/pré-PR não equivale a aprovação humana do Pull Request; ainda
+não marque `codeReview.approved`.
 
-## Etapa 8 — Checklist e Pull Request
+### Etapa 8 — Checklist e Pull Request
 
 Preencha o checklist da entrega com os critérios de Definition of Done e as
 verificações específicas do sistema. Abra o Pull Request somente depois de
@@ -336,32 +331,32 @@ conferir a especificação, o plano, os testes e a rastreabilidade. No PR, infor
 os documentos relacionados, os testes executados e as pendências ou riscos
 conhecidos.
 
-Registre o estado de `codeReview` e a referencia do PR no run somente apos
-observar a revisao humana. Nao consulte o provedor do PR nem trate merge como
-implantacao.
+Registre o estado de `codeReview` e a referência do PR no run somente após
+observar a revisão humana. Não consulte o provedor do PR nem trate merge como
+implantação.
 
-Ao abrir/submeter o PR para revisao, marque `codeReview` como `in_progress` e
+Ao abrir/submeter o PR para revisão, marque `codeReview` como `in_progress` e
 vincule o PR. Registre `approved` ou `changes_requested` somente conforme a
-revisao humana observada; `changes_requested` exige motivo e evidencia.
+revisão humana observada; `changes_requested` exige motivo e evidência.
 
-## Etapa 9 — Implantação
+### Etapa 9 — Implantação
 
-Apos a revisao e os gates de entrega, a pessoa responsavel registra `deployment`
+Após a revisão e os gates de entrega, a pessoa responsável registra `deployment`
 como `ready`, `in_progress`, `deployed`, `failed` ou `blocked`, conforme a
-execucao real. Marque `deployed` somente com ambiente, versao, data e evidencia
-de implantacao confirmada. O merge do PR, isoladamente, nao comprova deploy.
+execução real. Marque `deployed` somente com ambiente, versão, data e evidência
+de implantação confirmada. O merge do PR, isoladamente, não comprova deploy.
 
 Ao alterar qualquer estado, atualize `updatedAt` e acrescente um evento
 cronologico ao `history` do registro. A lista de estados permitidos, regras por
-etapa, aprovadores e campos obrigatorios esta definida em
+etapa, aprovadores e campos obrigatórios está definida em
 `sdd/core/governance.md`.
 
-Se implantacao estiver fora do escopo, use `not_applicable` somente com
-aprovador, motivo e evidencia; nunca declare `deployed` nesse caso.
+Se implantação estiver fora do escopo, use `not_applicable` somente com
+aprovador, motivo e evidência; nunca declare `deployed` nesse caso.
 
 ---
 
-## Critérios para Finalização
+### Critérios para Finalização
 
 Uma funcionalidade somente pode ser considerada concluída quando:
 
@@ -373,8 +368,8 @@ Uma funcionalidade somente pode ser considerada concluída quando:
 - a revisão foi concluída;
 - o checklist da entrega foi preenchido;
 - o Pull Request registra evidências e pendências;
-- a implantacao foi registrada como `deployed` com ambiente, versao e evidencia
-	ou como `not_applicable` com aprovador, motivo e evidencia.
+- a implantação foi registrada como `deployed` com ambiente, versão e evidência
+	ou como `not_applicable` com aprovador, motivo e evidência.
 
 Caso qualquer um desses critérios não seja atendido, informe explicitamente antes de finalizar.
 

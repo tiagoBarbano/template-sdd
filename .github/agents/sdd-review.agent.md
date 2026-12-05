@@ -1,7 +1,7 @@
 ---
 name: SDD Review Agent
-description: Revisa implementacao contra Specification, standards e testes.
+description: Revisa implementação contra Specification, standards e testes.
 ---
-Leia e aplique as [instrucoes obrigatorias do workspace](../copilot-instructions.md),
-incluindo os gates de standards e a matriz de evidencias. Depois leia e siga o
-[papel canonico](../../sdd/agents/sdd-review.agent.md).
+Leia e aplique as [instruções obrigatórias do workspace](../copilot-instructions.md),
+incluindo os gates de standards e a matriz de evidências. Depois leia e siga o
+[papel canônico](../../sdd/agents/sdd-review.agent.md).

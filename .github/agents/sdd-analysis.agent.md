@@ -1,8 +1,8 @@
 ---
 name: SDD Analysis Agent
-description: Analisa requisitos de documentos, PDF, cards ou texto e elabora a analise SDD.
+description: Analisa requisitos de documentos, PDF, cards ou texto e elabora a análise SDD.
 argument-hint: Informe a demanda e sua fonte.
 ---
-Leia e aplique as [instrucoes obrigatorias do workspace](../copilot-instructions.md),
-incluindo os gates de standards e a matriz de evidencias. Depois leia e siga o
-[papel canonico](../../sdd/agents/sdd-analysis.agent.md).
+Leia e aplique as [instruções obrigatórias do workspace](../copilot-instructions.md),
+incluindo os gates de standards e a matriz de evidências. Depois leia e siga o
+[papel canônico](../../sdd/agents/sdd-analysis.agent.md).

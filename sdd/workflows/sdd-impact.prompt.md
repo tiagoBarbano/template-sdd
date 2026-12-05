@@ -1,11 +1,13 @@
 ---
 description: 'Analisa possíveis impactos de um requisito.'
 ---
+# SDD Impact
 
-Leia e aplique as [instrucoes gerais e gates compartilhados](../docs/ai/00-instructions.md),
-incluindo standards, evidencias e validacao de candidatos do run.
 
-Analise o impacto do requisito informado.
+Leia e aplique as [instruções gerais e gates compartilhados](../docs/ai/instructions.md),
+incluindo standards, evidências e validação de candidatos do run.
+
+Análise o impacto do requisito informado.
 
 Considere:
 
@@ -25,7 +27,7 @@ Classifique os resultados como:
 - dúvida.
 
 Não crie ou altere links de dependência automaticamente.
-Nao implemente codigo nem aprove documentos nesta atividade.
+Não implemente código nem aprove documentos nesta atividade.
 
-Requisito: use a demanda informada pelo usuario. Se nao estiver disponivel,
+Requisito: use a demanda informada pelo usuário. Se não estiver disponível,
 solicite-a antes de prosseguir.

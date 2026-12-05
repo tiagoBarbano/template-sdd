@@ -6,7 +6,7 @@
 
 ---
 
-# 1. Workspace
+## 1. Workspace
 
 **Nome:**
 `<nome do workspace>`
@@ -22,7 +22,7 @@
 
 ---
 
-# 2. Projetos
+## 2. Projetos
 
 ## 2.1 `<Nome do Projeto>`
 

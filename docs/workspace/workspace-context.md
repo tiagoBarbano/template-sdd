@@ -4,7 +4,7 @@
 
 ---
 
-# 1. Workspace
+## 1. Workspace
 
 **Nome:**
 `template-sdd`
@@ -22,7 +22,7 @@ Engenharia de software e processo de desenvolvimento.
 
 ---
 
-# 2. Projetos
+## 2. Projetos
 
 ## 2.1 SDD Template
 

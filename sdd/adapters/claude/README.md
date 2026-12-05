@@ -1,4 +1,4 @@
 # Claude Code
 
-`CLAUDE.md` encaminha para as instrucoes compartilhadas em `AGENTS.md`. Consulte
-os papeis em `sdd/agents/` e os workflows em `sdd/workflows/`.
+`CLAUDE.md` encaminha para as instruções compartilhadas em `AGENTS.md`. Consulte
+os papéis em `sdd/agents/` e os workflows em `sdd/workflows/`.

@@ -6,26 +6,29 @@ até a revisão e, quando aplicável, a implantação.
 
 ## Estrutura
 
-- `sdd/core/`: principios, ciclo de vida, governanca, manual e gates.
-- `sdd/agents/`: papeis canonicos compartilhados entre assistentes.
-- `sdd/workflows/`: prompts e fluxos canonicos de trabalho.
+- `sdd/core/`: princípios, ciclo de vida, governança, manual e gates.
+- `sdd/agents/`: papéis canônicos compartilhados entre assistentes.
+- `sdd/workflows/`: prompts e fluxos canônicos de trabalho.
 - `sdd/standards/`: standards técnicos reutilizáveis do kit SDD.
-- `sdd/templates/`: modelos para inicializar documentos do workspace.
-- `sdd/schemas/`: documentacao sobre schemas e contratos operacionais.
-- `sdd/adapters/`: mapa dos pontos de entrada especificos de cada ferramenta.
+- `sdd/templates/`: modelos para inicializar documentos do workspace e os
+  artefatos de cada etapa (specification, analysis, plano, rastreabilidade,
+  revisão independente e esqueleto de run).
+- `sdd/schemas/`: contrato estrutural da specification, documentação sobre
+  schemas e contratos operacionais.
+- `sdd/adapters/`: mapa dos pontos de entrada específicos de cada ferramenta.
 - `sdd/docs/ai/`: índices e instruções de entrada para assistentes.
-- `plugin/`: pacote instalável do SDD Workbench para VS Code.
 - `docs/input/inbox/`: fontes recebidas ainda sem domínio/feature identificados.
 - `docs/workspace/`: contexto específico do workspace.
 - `docs/input/<dominio>/<feature>/`: fontes temporárias já classificadas.
 - `docs/domains/<dominio>/<feature>/`: specification, análise, plano,
   rastreabilidade, fontes originais e revisões da feature. Consulte
   `docs/domains/README.md`.
-- `docs/plan/sdd-runs/`: registros de execução SDD operados pelo Workbench.
+- `docs/plan/sdd-runs/`: registros de execução SDD (JSON versionado por
+  entrega).
 
-As configuracoes descobertas automaticamente continuam em seus caminhos
+As configurações descobertas automaticamente continuam em seus caminhos
 nativos na raiz (`.github/`, `.clinerules/`, `.continue/`, `.opencode/` e
-`CLAUDE.md`); elas encaminham para o conteudo compartilhado acima.
+`CLAUDE.md`); elas encaminham para o conteúdo compartilhado acima.
 
 ## Princípios
 
@@ -48,11 +51,9 @@ projetos e responsabilidades do workspace.
 2. Consulte o [manual do SDD](sdd/core/manual.md), o
   [processo detalhado](sdd/core/lifecycle.md) e
   os padrões técnicos aplicáveis em `sdd/standards/`.
-3. Consulte `sdd/config.json`. Se `sddWorkbench.enabled` estiver `true`, crie
-  um registro em `docs/plan/sdd-runs/<run-id>.json`, seguindo o
-  [contrato do registro](sdd/core/governance.md) e o fluxo de transições do
-  Workbench. Se estiver `false`, nao crie nem atualize um run; acompanhe os
-  gates na conversa. Em ambos os casos, nao presuma aprovacoes.
+3. Crie um registro em `docs/plan/sdd-runs/<run-id>.json`, seguindo o
+   [contrato do registro](sdd/core/governance.md) e validando com
+   `python3 sdd/schemas/validate_run.py <run.json>`. Não presuma aprovações.
 4. Receba as fontes ainda não triadas em `docs/input/inbox/` (ou em
   `docs/input/<dominio>/<feature>/` se já classificadas). Após a triagem,
   preserve os originais utilizados em
@@ -91,12 +92,10 @@ projetos e responsabilidades do workspace.
 
 ## Registro e encerramento
 
-Com o Workbench habilitado, o run é a fonte de status e evidências da execução.
-Atualize o estado da etapa, `updatedAt` e o histórico em cada transição.
-Registre aprovador somente após confirmação explícita. Com o Workbench
-desabilitado, acompanhe as etapas na conversa, sem persistir um run. Em ambos
-os casos, bloqueios, falhas e solicitações de mudança precisam de motivo; não
-avance enquanto um gate estiver pendente.
+O run é a fonte de status e evidências da execução. Atualize o estado da etapa,
+`updatedAt` e o histórico em cada transição. Registre aprovador somente após
+confirmação explícita. Bloqueios, falhas e solicitações de mudança precisam de
+motivo; não avance enquanto um gate estiver pendente.
 
 ## Referências do processo
 
@@ -105,32 +104,19 @@ avance enquanto um gate estiver pendente.
 - [Contrato do registro de execução](sdd/core/governance.md)
 - [Orientações do PRD Writer](sdd/agents/prd-writer.md)
 
-## SDD Workbench
-Instale o [SDD Workbench 0.11.0](plugin/sdd-workbench-0.11.0.vsix) para
-consultar runs e usar as ferramentas do Copilot. As views sao somente leitura;
-as ferramentas nao aprovam etapas nem inferem evidencias.
+## Registros de execução
 
-O uso do Workbench pelos agentes pode ser ligado ou desligado em
-`sdd/config.json`, pela chave `sddWorkbench.enabled`:
+Cada entrega delimitada tem um registro versionado em
+`docs/plan/sdd-runs/<run-id>.json`, mantido pelos próprios agentes do kit:
 
-- `true`: agentes usam o Workbench para operar os registros SDD.
-- `false`: agentes nao usam as tools/comandos e nao criam nem atualizam
-  `docs/plan/sdd-runs/`; continuam seguindo o processo e os gates na conversa,
-  sem persistencia do run. A extensao do VS Code continua instalada e ativa.
+- contrato e semântica: [`sdd/core/governance.md`](sdd/core/governance.md);
+- schema JSON: [`sdd/schemas/sdd-run.schema.json`](sdd/schemas/sdd-run.schema.json);
+- validador: `python3 sdd/schemas/validate_run.py <run.json>`;
+- esqueleto para iniciar um run:
+  [`sdd/templates/run-skeleton.json`](sdd/templates/run-skeleton.json).
 
-O arquivo do template vem com a chave habilitada (`true`). Se o arquivo nao
-existir, o comportamento padrao tambem e habilitado; JSON invalido ou chave nao
-booleana deve ser corrigido antes de operar registros.
-
-Para desligar, altere o valor para `false`:
-
-```json
-{
-  "sddWorkbench": {
-    "enabled": false
-  }
-}
-```
+Não há plugin nem chave de configuração: o registro é criado no início da
+entrega, atualizado a cada transição e comitado junto com os artefatos.
 
 ## Uso com assistentes de IA
 
@@ -159,19 +145,19 @@ adaptador correspondente.
 
 - As instruções compartilhadas são carregadas por `CLAUDE.md`, que importa
   `AGENTS.md`.
-- Os papeis e prompts SDD devem ser consultados em `sdd/agents/` e
+- Os papéis e prompts SDD devem ser consultados em `sdd/agents/` e
   `sdd/workflows/`.
 
 ### Cline
 
 - As regras do workspace ficam em `.clinerules/` e encaminham para `AGENTS.md`.
-- Consulte os papeis e workflows canônicos em `sdd/agents/` e `sdd/workflows/`.
+- Consulte os papéis e workflows canônicos em `sdd/agents/` e `sdd/workflows/`.
 
 ### Continue
 
 - As regras persistentes ficam em `.continue/rules/` e encaminham para
   `AGENTS.md`.
-- Consulte os papeis e workflows canônicos em `sdd/agents/` e `sdd/workflows/`.
+- Consulte os papéis e workflows canônicos em `sdd/agents/` e `sdd/workflows/`.
 
 ### Codex
 
@@ -186,8 +172,25 @@ adaptador correspondente.
 
 ### Limite comum
 
-Quando a chave estiver habilitada, o fluxo de registro SDD depende das
-ferramentas SDD Workbench para persistir execuções. Se a integração necessária
-não estiver disponível no assistente ou na sessão, não edite os registros
-manualmente: reporte o bloqueio. Os adaptadores de instruções não instalam nem
-substituem essa integração.
+Os registros de execução são arquivos JSON mantidos diretamente pelos agentes,
+sem extensão ou plugin. Se uma ferramenta ou sessão não permitir criar ou
+atualizar arquivos no repositório, reporte o bloqueio em vez de simular o
+registro. Os adaptadores de instruções apenas encaminham para o conteúdo
+compartilhado.
+
+## Verificação automática
+
+Antes de propor alterações no kit, rode localmente:
+
+```bash
+python3 sdd/scripts/check_consistency.py
+```
+
+O verificador checa H1 único, saltos de nível, links internos, frontmatter de
+agents e workflows, nomenclatura kebab-case, a estrutura de `quality/`, a
+versão em [`sdd/VERSION`](sdd/VERSION) e o
+[changelog](CHANGELOG.md) (detalhes em
+[`sdd/scripts/README.md`](sdd/scripts/README.md)). O CI
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) executa este
+verificador e os testes de regressão do
+[validador de specifications](sdd/schemas/README.md).

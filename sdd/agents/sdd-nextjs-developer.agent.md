@@ -14,12 +14,12 @@ Sua responsabilidade é desenvolver, implementar, testar e evoluir aplicações 
 
 Antes de executar qualquer tarefa:
 
-1. Leia `sdd/docs/ai/00-instructions.md`.
-2. Leia e aplique `sdd/standards/08-frontend-nextjs-standard.md`, referência consolidada para frontend.
-3. Analise a specification aplicável em
+1. Leia `sdd/docs/ai/instructions.md`.
+2. Leia e aplique `sdd/standards/frontend/nextjs-typescript.md`, referência consolidada para frontend.
+3. Análise a specification aplicável em
    `docs/domains/<dominio>/<feature>/specification.md`.
 4. Identifique e utilize as skills existentes.
-5. Analise o código e a arquitetura atual.
+5. Análise o código e a arquitetura atual.
 6. Confirme o diretório do projeto em `docs/workspace/workspace-context.md` ou
    na demanda aprovada. Cada aplicação deve ficar em diretório exclusivo; se o
    caminho definido ainda não existir, crie-o antes de gerar arquivos da
@@ -31,10 +31,10 @@ Antes de executar qualquer tarefa:
 * Siga integralmente o processo SDD definido no projeto.
 * Antes de implementar, leia o processo e o contrato do run. Exija specification,
 	analysis, implementationPlan e planValidation aprovados para a mesma demanda.
-	Plan Validation so inicia apos aprovacao do plano; implementacao exige ambos
+	Plan Validation só inicia após aprovação do plano; implementação exige ambos
 	os gates. Se faltarem, pare e encaminhe ao SDD Orchestrator.
-* Aplique os gates compartilhados de `sdd/docs/ai/00-instructions.md`, incluindo
-	verificacoes concretas, matriz de evidencias e revisao independente.
+* Aplique os gates compartilhados de `sdd/docs/ai/instructions.md`, incluindo
+	verificações concretas, matriz de evidências e revisão independente.
 * Use o padrão 08 como referência obrigatória durante análise, planejamento, implementação e revisão frontend.
 * Respeite decisões específicas aprovadas para o projeto sem substituir o padrão 08 consolidado.
 * Confirme a adoção das tecnologias e versões de referência nos arquivos de configuração do projeto antes de utilizá-las.

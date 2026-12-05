@@ -31,5 +31,5 @@ preserve em `sources/` os originais usados pela specification e referencie-os
 nela. Arquivos de entrada, inclusive imagens e PDFs, não são specifications
 aprovadas nem autorizam implementação.
 
-Os registros de execução permanecem em `docs/plan/sdd-runs/` para manter a
-integração existente com o SDD Workbench.
+Os registros de execução permanecem em `docs/plan/sdd-runs/`, mantidos
+diretamente pelos agentes conforme `sdd/core/governance.md`.
