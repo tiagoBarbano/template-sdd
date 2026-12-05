@@ -1,7 +1,7 @@
 ---
 name: SDD Frontend Developer Agent
-description: Desenvolve aplicacoes React, Next.js e TypeScript seguindo o SDD e os padroes aprovados.
+description: Desenvolve aplicações React, Next.js e TypeScript seguindo o SDD e os padrões aprovados.
 ---
-Leia e aplique as [instrucoes obrigatorias do workspace](../copilot-instructions.md),
-incluindo os gates de standards e a matriz de evidencias. Depois leia e siga o
-[papel canonico](../../sdd/agents/sdd-nextjs-developer.agent.md).
+Leia e aplique as [instruções obrigatórias do workspace](../copilot-instructions.md),
+incluindo os gates de standards e a matriz de evidências. Depois leia e siga o
+[papel canônico](../../sdd/agents/sdd-nextjs-developer.agent.md).

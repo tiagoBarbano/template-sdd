@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  kit:
+    name: Consistência e validadores do kit SDD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Consistência estrutural do kit
+        run: python3 sdd/scripts/check_consistency.py
+
+      - name: Validador de specification (fixture válida deve passar)
+        run: python3 sdd/schemas/validate_specification.py sdd/schemas/testdata/minimal-valid-specification.md
+
+      - name: Validador de specification (template deve falhar por escolhas pendentes)
+        run: |
+          if python3 sdd/schemas/validate_specification.py sdd/templates/specification.md; then
+            echo "ERRO: o template deveria falhar (status/perfil pendentes)."
+            exit 1
+          fi
+
+      - name: Validador de run (fixture válida deve passar)
+        run: python3 sdd/schemas/validate_run.py sdd/schemas/testdata/minimal-valid-run.json

@@ -1,60 +1,51 @@
--
+---
 description: Recupera a especificação de uma funcionalidade a partir da implementação existente.
 ---
 
 # Recuperar Especificação a partir do Código
 
-Leia e aplique as [instrucoes gerais e gates compartilhados](../docs/ai/00-instructions.md),
-incluindo standards, evidencias e validacao de candidatos do run.
+Siga o [papel canônico do SDD Specification Reverse Agent](../agents/sdd-spec-reverse.agent.md)
+e as [instruções gerais e gates compartilhados](../docs/ai/instructions.md),
+incluindo standards, evidências e validação de candidatos do run.
+
+Execute somente a atividade de reversa documental solicitada. Não inicie
+etapas posteriores.
 
 ## Objetivo
 
-Recupere a especificação da funcionalidade selecionada a partir da implementação existente.
-
-A especificação deve descrever **o comportamento atualmente implementado**.
-
-Classifique o resultado como baseline tecnica/as-is enquanto nao houver
-aprovacao funcional de Produto. Com `sddWorkbench.enabled: true`, vincule o
-documento a `artifacts.specification` no run e atualize `stages.specification`
-para `awaiting_approval`, com evidencia e transicao no `history`. Com a chave
-`false`, nao crie nem atualize runs; comunique o estado de revisao na conversa.
-Em ambos os casos, pare para validacao de fidelidade. A confirmacao de que a
-baseline descreve corretamente o codigo nao autoriza mudancas funcionais nem
-implementacao. Para mudar comportamento, obtenha fonte/decisao funcional; use
-PRD Writer para produzir a specification desejada e aguarde aprovacao humana.
-
-Quando a pessoa aprovar a fidelidade e o Workbench estiver habilitado, registre
-a etapa como `approved` com `reason` igual a
-`Baseline as-is aprovada quanto a fidelidade; nao e aprovacao funcional to-be.`
-Com o Workbench desligado, comunique a aprovacao na conversa sem persistir um
-run. Isso conclui apenas a reversa documental. Nao libere implementacao nem
-trate esse estado como aprovacao de requisitos desejados.
+Recupere a especificação da funcionalidade selecionada a partir da implementação
+existente. A especificação deve descrever **o comportamento atualmente
+implementado**.
 
 Não altere o código e não proponha uma nova solução.
 
+O tratamento do registro SDD (run, transições e evidências) e as
+classificações de descoberta (`OBSERVADO`, `INFERIDO`, `DESCONHECIDO`,
+`CONFLITO`, `POTENCIAL_DEFEITO`) seguem as regras canônicas do agente e de
+`sdd/core/governance.md`; não as repita nem substitua aqui.
+
 ---
 
-# 1. Consultar o SDD
+## 1. Consultar o SDD
 
 Antes de analisar o código:
 
-1. consulte `sdd/docs/ai/00-instructions.md`, `sdd/core/lifecycle.md` e
+1. consulte `sdd/docs/ai/instructions.md`, `sdd/core/lifecycle.md` e
    `sdd/core/governance.md`;
 2. leia `docs/workspace/workspace-context.md` como contexto transversal;
-3. com Workbench habilitado, confirme ou crie
-   `docs/plan/sdd-runs/<run-id>.json`; nunca use Jira key como run-id nem copie
-   IDs/status/historias Jira;
+3. confirme ou crie
+   `docs/plan/sdd-runs/<run-id>.json` conforme o agente canônico;
 4. identifique o padrão de especificação utilizado pelo projeto;
 5. consulte os padrões de arquitetura, código e qualidade aplicáveis;
-6. consulte `sdd/agents/prd-writer.md` somente se Produto também forneceu requisitos de comportamento desejado; nao use PRD Writer para inferir intencao a partir do codigo.
+6. consulte `sdd/agents/prd-writer.md` somente se Produto também forneceu
+   requisitos de comportamento desejado; não use PRD Writer para inferir
+   intenção a partir do código.
 
-Siga os padrões existentes.
-
-Não crie um novo padrão de documentação.
+Siga os padrões existentes. Não crie um novo padrão de documentação.
 
 ---
 
-# 2. Identificar a funcionalidade
+## 2. Identificar a funcionalidade
 
 Determine:
 
@@ -67,9 +58,9 @@ Identifique inicialmente o ponto de entrada e depois siga o fluxo de execução.
 
 ---
 
-# 3. Rastrear o comportamento
+## 3. Rastrear o comportamento
 
-Analise o fluxo completo:
+Análise o fluxo completo:
 
 ```text
 Entrada
@@ -91,7 +82,7 @@ Identifique todas as decisões relevantes.
 
 ---
 
-# 4. Recuperar as entradas
+## 4. Recuperar as entradas
 
 Identifique:
 
@@ -107,7 +98,7 @@ Não invente informações que não estejam evidenciadas.
 
 ---
 
-# 5. Recuperar as saídas
+## 5. Recuperar as saídas
 
 Identifique:
 
@@ -122,7 +113,7 @@ Identifique:
 
 ---
 
-# 6. Recuperar as regras
+## 6. Recuperar as regras
 
 Procure na implementação por comportamentos como:
 
@@ -152,7 +143,7 @@ Para cada regra, informe sua evidência.
 
 ---
 
-# 7. Analisar persistência
+## 7. Analisar persistência
 
 Identifique:
 
@@ -167,7 +158,7 @@ Identifique:
 
 ---
 
-# 8. Analisar integrações
+## 8. Analisar integrações
 
 Identifique chamadas para:
 
@@ -183,7 +174,7 @@ Determine como essas integrações influenciam o comportamento da funcionalidade
 
 ---
 
-# 9. Analisar erros
+## 9. Analisar erros
 
 Identifique:
 
@@ -199,7 +190,7 @@ Identifique:
 
 ---
 
-# 10. Analisar efeitos colaterais
+## 10. Analisar efeitos colaterais
 
 Identifique ações realizadas além do retorno principal.
 
@@ -215,9 +206,9 @@ Exemplos:
 
 ---
 
-# 11. Analisar testes
+## 11. Analisar testes
 
-Analise os testes existentes.
+Análise os testes existentes.
 
 Compare o comportamento dos testes com a implementação.
 
@@ -231,7 +222,7 @@ Não assuma automaticamente que o teste representa o comportamento correto.
 
 ---
 
-# 12. Comparar com a documentação
+## 12. Comparar com a documentação
 
 Compare o comportamento encontrado com:
 
@@ -253,21 +244,15 @@ Não altere silenciosamente a especificação para eliminar a divergência.
 
 ---
 
-# 13. Classificar as descobertas
+## 13. Classificar as descobertas
 
-Para cada descoberta relevante, utilize uma das classificações:
-
-```text
-OBSERVADO
-INFERIDO
-DESCONHECIDO
-CONFLITO
-POTENCIAL_DEFEITO
-```
+Para cada descoberta relevante, utilize uma das classificações definidas na
+seção "Análise baseada em evidências" do
+[SDD Specification Reverse Agent](../agents/sdd-spec-reverse.agent.md).
 
 ---
 
-# 14. Produzir a especificação
+## 14. Produzir a especificação
 
 Produza a specification recuperada em
 `docs/domains/<dominio>/<feature>/specification.md`, utilizando **o processo e
@@ -298,7 +283,7 @@ A especificação deve conter, conforme aplicável:
 
 ---
 
-# 15. Mapa de evidências
+## 15. Mapa de evidências
 
 Para cada regra relevante, indique sua origem.
 
@@ -314,7 +299,7 @@ Sempre que possível, utilize arquivo, classe, método e linha.
 
 ---
 
-# 16. Incertezas
+## 16. Incertezas
 
 Liste separadamente tudo que não pôde ser determinado a partir das evidências.
 
@@ -329,7 +314,7 @@ de negócio ou apenas uma restrição técnica.
 
 ---
 
-# 17. Conflitos
+## 17. Conflitos
 
 Liste separadamente divergências entre:
 
@@ -343,7 +328,7 @@ Liste separadamente divergências entre:
 
 ---
 
-# 18. Potenciais defeitos
+## 18. Potenciais defeitos
 
 Liste comportamentos que parecem inconsistentes.
 
@@ -360,7 +345,7 @@ porém a implementação verifica ENABLED.
 
 ---
 
-# 19. Validação final
+## 19. Validação final
 
 Antes de finalizar, confirme:
 
@@ -387,7 +372,7 @@ Antes de finalizar, confirme:
 
 ---
 
-# Resultado final
+## Resultado final
 
 Entregue:
 

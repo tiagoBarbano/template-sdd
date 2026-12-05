@@ -3,66 +3,64 @@
 ## Objetivo
 
 Definir como o processo SDD registra o andamento de uma entrega, da specification
-a implantacao. Este contrato pertence ao processo SDD e e independente de editor,
-extensao, Jira, provedor Git, CI/CD ou ambiente de deploy.
+a implantação. Este contrato pertence ao processo SDD e e independente de editor,
+extensão, Jira, provedor Git, CI/CD ou ambiente de deploy.
 
-A execucao SDD e responsavel por criar e atualizar o registro. Ferramentas como
-o SDD Workbench podem validar e persistir transicoes explicitamente solicitadas,
-mas nao definem o contrato nem inferem aprovacao, estado ou evidencia.
+Os agentes SDD sao os responsaveis por criar e atualizar o registro, que e um
+arquivo JSON versionado no proprio repositorio. O contrato deste documento e
+implementado pelo schema `sdd/schemas/sdd-run.schema.json` e validado pelo
+verificador `sdd/schemas/validate_run.py`; nenhuma extensao ou plugin e
+necessario. Ferramentas externas podem ler o arquivo, mas nao definem o contrato
+nem inferem aprovacao, estado ou evidencia.
 
-O registro e obrigatorio quando `sddWorkbench.enabled` estiver `true` em
-`sdd/config.json`. Quando a chave estiver `false`, nao crie nem atualize arquivos
-de run e nao mantenha um substituto manual; o processo, seus gates e as
-aprovacoes humanas continuam obrigatorios, mas o estado sera acompanhado na
-conversa e nao tera persistencia versionada. A configuracao controla o uso do
-Workbench pelos agentes, nao a instalacao ou ativacao da extensao do VS Code.
+O registro e obrigatorio em todas as entregas delimitadas do processo SDD.
+Nao ha chave de ligacao/desligacao: o arquivo de run e criado no inicio do
+trabalho e comitado junto com os artefatos da entrega.
 
 ## Local e identificador
 
-Quando o registro estiver habilitado pela configuracao, cada entrega delimitada
-tem um arquivo versionado em:
+Cada entrega delimitada tem um arquivo versionado em:
 
 ```text
 docs/plan/sdd-runs/<run-id>.json
 ```
 
-`run-id` e estavel, unico no repositorio, composto por slug lowercase com
+`run-id` e estável, único no repositório, composto por slug lowercase com
 segmentos alfanumericos separados por hifens, e igual ao nome do arquivo sem
-`.json`. Gere-o a partir de projeto/entrega/data; nao use Jira key ou ID externo.
+`.json`. Gere-o a partir de projeto/entrega/data; não use Jira key ou ID externo.
 
-Com o registro habilitado, crie-o ao iniciar o trabalho de specification, antes
+Com o registro obrigatorio, crie-o ao iniciar o trabalho de specification, antes
 de executar uma etapa, e comite-o com os artefatos da entrega. Ao retomar uma
 demanda, reutilize o mesmo run somente se projeto, escopo e fontes forem os
-mesmos; caso contrario, crie nova execucao.
+mesmos; caso contrário, crie nova execução.
 
 ## Contrato JSON
 
 Este documento e a fonte normativa do contrato, incluindo semantica e
-transicoes. O schema JSON operacional e mantido e empacotado pelo SDD Workbench
-no projeto da extensao, em `schemas/sdd-run.schema.json`; a validacao de
-transicoes e gates tambem e
-implementada pelas tools do Workbench. Este documento define a semantica que
-essas implementacoes devem respeitar.
+transicoes. O schema JSON operacional fica em `sdd/schemas/sdd-run.schema.json`
+e a validacao estrutural e de transicoes fica no verificador
+`sdd/schemas/validate_run.py`. Este documento define a semântica que essas
+implementações devem respeitar.
 
-Campos obrigatorios na raiz:
+Campos obrigatórios na raiz:
 
 - `schemaVersion`: inteiro `1`;
 - `workflow`: opcional; `full` quando omitido por compatibilidade ou `lightweight`;
 - `runId`: identificador que corresponde ao nome do arquivo;
-- `title`: nome curto e legivel da entrega;
-- `project`: nome do diretorio de projeto no workspace, nunca uma key Jira;
+- `title`: nome curto e legível da entrega;
+- `project`: nome do diretório de projeto no workspace, nunca uma key Jira;
 - `createdAt` e `updatedAt`: datas RFC 3339;
-- `artifacts`: referencias locais/PR da execucao, sem payload externo;
+- `artifacts`: referências locais/PR da execução, sem payload externo;
 - `stages`: estado atual de cada etapa definida abaixo;
-- `history`: eventos append-only de cada transicao.
+- `history`: eventos append-only de cada transição.
 
 `artifacts` aceita opcionalmente `specification`, `independentReview`, `analysis`,
 `implementationPlan`, `traceability`, `checklist` e `pullRequest`. Os seis
-primeiros sao caminhos Markdown relativos e confinados ao workspace;
+primeiros são caminhos Markdown relativos e confinados ao workspace;
 `pullRequest` e somente uma URL `http`/`https` informada manualmente, sem
 consulta remota.
 
-Cada etapa exige `status`; quando diferente de `not_started`, exige tambem
+Cada etapa exige `status`; quando diferente de `not_started`, exige também
 `updatedAt`. Conforme o estado, pode registrar `approver`, `reason`,
 `environment`, `version` e `evidence`.
 
@@ -89,54 +87,54 @@ Estados permitidos:
 | `codeReview` | `not_started`, `in_progress`, `approved`, `changes_requested`, `blocked` |
 | `deployment` | `not_started`, `ready`, `in_progress`, `deployed`, `failed`, `blocked`, `not_applicable` |
 
-Runs sem `workflow` sao interpretados como `full`. No perfil `full`, somente
+Runs sem `workflow` são interpretados como `full`. No perfil `full`, somente
 `deployment` aceita `not_applicable`. No perfil `lightweight`, esse estado pode
-ser usado tambem em `analysis`, `implementationPlan`, `planValidation` e
-`traceability`; cada dispensa exige `updatedAt`, motivo, evidencia nao vazia e
-um evento correspondente no historico. `specification` deve estar `approved`
+ser usado também em `analysis`, `implementationPlan`, `planValidation` e
+`traceability`; cada dispensa exige `updatedAt`, motivo, evidência não vazia e
+um evento correspondente no histórico. `specification` deve estar `approved`
 antes de iniciar um run leve. `implementation`, `testing` e `codeReview` nunca
 podem ser dispensados.
 
-## Gates de aprovacao
+## Gates de aprovação
 
-- `specification`: specification nova/alterada aguarda aprovacao humana funcional.
+- `specification`: specification nova/alterada aguarda aprovação humana funcional.
   Uma specification preexistente pode ser registrada como aprovada somente com
-  evidencia verificavel da aprovacao.
-- `analysis`: validar que fontes, requisitos, evidencias, incertezas e impactos
-  estao completos antes do planejamento.
-- `implementationPlan`: registrar o plano e submetê-lo ao responsavel tecnico.
-- `planValidation`: conferir cobertura da specification, ausencia de escopo extra
-  e nenhuma regra omitida. Implementacao so pode iniciar quando
+  evidência verificável da aprovação.
+- `analysis`: validar que fontes, requisitos, evidências, incertezas e impactos
+  estão completos antes do planejamento.
+- `implementationPlan`: registrar o plano e submetê-lo ao responsável técnico.
+- `planValidation`: conferir cobertura da specification, ausência de escopo extra
+  e nenhuma regra omitida. Implementação só pode iniciar quando
   `implementationPlan` e `planValidation` estiverem `approved`.
-- `implementation`: `completed` exige evidencia de codigo dentro do escopo
+- `implementation`: `completed` exige evidência de código dentro do escopo
   aprovado.
-- `testing`: `completed` exige resultados/evidencias dos testes requeridos.
+- `testing`: `completed` exige resultados/evidências dos testes requeridos.
 - `traceability`: `completed` exige matriz atualizada e checklist preenchido, ou
-  justificativas para itens nao aplicaveis.
-- `codeReview`: a execucao registra o resultado humano observado no PR e a
-  referencia como evidencia. Nao inferir review por existir link ou merge.
-- `deployment`: `deployed` exige ambiente, versao, data e evidencia confirmados
-  pela pessoa responsavel. Merge de PR nao comprova implantacao.
+  justificativas para itens não aplicáveis.
+- `codeReview`: a execução registra o resultado humano observado no PR e a
+  referência como evidência. Não inferir review por existir link ou merge.
+- `deployment`: `deployed` exige ambiente, versão, data e evidência confirmados
+  pela pessoa responsável. Merge de PR não comprova implantação.
 
-Nenhum agente pode atribuir aprovador, data ou aprovacao sem confirmacao humana.
-Uma aprovacao registra `approver`, `updatedAt` e evidencia. `changes_requested`,
+Nenhum agente pode atribuir aprovador, data ou aprovação sem confirmação humana.
+Uma aprovação registra `approver`, `updatedAt` e evidência. `changes_requested`,
 `blocked` e `failed` exigem `reason`.
 
-O perfil leve so e elegivel conforme os criterios do Manual SDD: correcao local
-que restaura uma specification aprovada ou mudanca mecanica sem alteracao de
-comportamento; sem mudanca de regra, contrato, dados persistidos, autorizacao,
-seguranca, integracao ou arquitetura. Ao sair desses limites, interrompa e
-retome o perfil `full`. O perfil reduz documentos e gates, mas nao dispensa
-standards aplicaveis, implementacao, testes, revisao independente ou PR.
+O perfil leve só e elegivel conforme os critérios do Manual SDD: correção local
+que restaura uma specification aprovada ou mudança mecanica sem alteração de
+comportamento; sem mudança de regra, contrato, dados persistidos, autorização,
+segurança, integração ou arquitetura. Ao sair desses limites, interrompa e
+retome o perfil `full`. O perfil reduz documentos e gates, mas não dispensa
+standards aplicáveis, implementação, testes, revisão independente ou PR.
 
-A revisao independente pre-PR deve ocorrer em contexto novo, recebendo a
-specification, o diff, os testes e os standards relevantes, sem o historico ou
-as conclusoes do implementador. Salve o relatorio em
+A revisão independente pré-PR deve ocorrer em contexto novo, recebendo a
+specification, o diff, os testes e os standards relevantes, sem o histórico ou
+as conclusoes do implementador. Salve o relatório em
 `docs/domains/<dominio>/<feature>/reviews/<run-id>-independent-review.md` e
 vincule o caminho relativo ao workspace em `artifacts.independentReview`. Se o
-harness nao oferecer contexto novo, declare
-a limitacao e nao apresente a revisao como independente. O relatorio nao aprova
-o PR. `codeReview` continua representando somente a revisao humana observada no
+harness não oferecer contexto novo, declare
+a limitação e não apresente a revisão como independente. O relatório não aprova
+o PR. `codeReview` continua representando somente a revisão humana observada no
 PR.
 
 ## Specification, PRD Writer e reversa
@@ -144,76 +142,75 @@ PR.
 Antes de Analysis, escolha a rota apropriada:
 
 - **Specification funcional aprovada e suficiente:** vincule-a ao run e prossiga
-  para Analysis. Nao reescreva nem invoque PRD Writer sem necessidade.
-- **Requisito bruto, specification ausente/desatualizada ou mudanca de produto:**
+  para Analysis. Não reescreva nem invoque PRD Writer sem necessidade.
+- **Requisito bruto, specification ausente/desatualizada ou mudança de produto:**
   use o papel PRD Writer de `sdd/agents/prd-writer.md`. Marque
-  `specification.in_progress` durante a elaboracao e `awaiting_approval` ao
-  submeter. Pare ate aprovacao funcional humana.
+  `specification.in_progress` durante a elaboração e `awaiting_approval` ao
+  submeter. Pare até aprovação funcional humana.
 - **Pedido para descobrir o que o sistema faz hoje:** use SDD Reverse Agent para
-  produzir baseline `as-is`, com classificacoes e evidencias. A revisao humana
-  valida fidelidade, nao comportamento desejado. Nao use PRD Writer para inferir
-  regra `to-be` a partir de codigo/testes. Para uma mudanca futura, obtenha fonte
-  ou decisao funcional e produza/aprove uma specification `to-be` antes da
-  implementacao.
+  produzir baseline `as-is`, com classificações e evidências. A revisão humana
+  valida fidelidade, não comportamento desejado. Não use PRD Writer para inferir
+  regra `to-be` a partir de código/testes. Para uma mudança futura, obtenha fonte
+  ou decisão funcional e produza/aprove uma specification `to-be` antes da
+  implementação.
 
-Uma baseline reversa pode encerrar a atividade de documentacao quando sua
-fidelidade for aprovada, registrando `reason` como aprovacao `as-is`. Isso nao
-libera implementacao de mudanca funcional.
+Uma baseline reversa pode encerrar a atividade de documentação quando sua
+fidelidade for aprovada, registrando `reason` como aprovação `as-is`. Isso não
+libera implementação de mudança funcional.
 
-## Transicoes e historico
+## Transições e histórico
 
-- Todas as etapas iniciam em `not_started`; a primeira transicao e
+- Todas as etapas iniciam em `not_started`; a primeira transição e
   `specification -> in_progress`, a menos que uma specification aprovada
-  preexistente seja importada com evidencia e transicao auditada.
-- Cada mudanca de estado atualiza o objeto da etapa, `updatedAt` raiz e adiciona
+  preexistente seja importada com evidência e transição auditada.
+- Cada mudança de estado atualiza o objeto da etapa, `updatedAt` raiz e adiciona
   exatamente um evento ao final de `history`.
-- Cada evento contem `at`, `stage`, `from`, `to`, `actor` e `evidence`; `reason`
-  e obrigatorio em mudancas solicitadas, bloqueios, falhas e invalidacoes.
+- Cada evento contém `at`, `stage`, `from`, `to`, `actor` e `evidence`; `reason`
+  e obrigatório em mudanças solicitadas, bloqueios, falhas e invalidacoes.
 - O evento inicial da etapa `specification` registra `workflow` como `full` ou
   `lightweight`; nenhum evento posterior pode alterar esse perfil. Registros
-  legados sem esse campo sao interpretados como `full`.
+  legados sem esse campo são interpretados como `full`.
 - Eventos usam RFC 3339 e ordem estritamente crescente. `from` deve coincidir com
-  o estado anterior; o ultimo evento da etapa deve coincidir com seu estado atual;
-  o ultimo evento global deve coincidir com `updatedAt` raiz.
-- A etapa seguinte nao pode sair de `not_started` antes de o gate anterior ser
-  terminal: Analysis apos Specification; Implementation Plan apos Analysis;
-  Plan Validation apos Implementation Plan; Implementation apos ambos os gates
-  do plano; Testing apos Implementation; Traceability apos Testing; Code Review
-  apos Traceability; Deployment apos Code Review. No perfil leve, cada etapa
+  o estado anterior; o último evento da etapa deve coincidir com seu estado atual;
+  o último evento global deve coincidir com `updatedAt` raiz.
+- A etapa seguinte não pode sair de `not_started` antes de o gate anterior ser
+  terminal: Analysis após Specification; Implementation Plan após Analysis;
+  Plan Validation após Implementation Plan; Implementation após ambos os gates
+  do plano; Testing após Implementation; Traceability após Testing; Code Review
+  após Traceability; Deployment após Code Review. No perfil leve, cada etapa
   dispensada deve transicionar para `not_applicable`, na ordem normal, antes da
   etapa seguinte.
-- Ao invalidar evidencia por retrabalho, reabra etapas downstream em ordem
+- Ao invalidar evidência por retrabalho, reabra etapas downstream em ordem
   reversa, registrando `not_started`, motivo e eventos antes de reabrir a etapa
   upstream. Deploy `deployed`/`not_applicable` e terminal; nova entrega exige
   novo run.
 
-Transicoes permitidas por grupo:
+Transições permitidas por grupo:
 
-| Grupo | Transicoes |
+| Grupo | Transições |
 |---|---|
-| Documentais (`specification`, `analysis`, `implementationPlan`, `planValidation`) | `not_started -> in_progress/blocked`; somente `specification` aceita `not_started -> approved` com evidencia preexistente; no perfil leve, `analysis`, `implementationPlan` e `planValidation` aceitam `not_started -> not_applicable` com motivo/evidencia; demais transicoes documentais existentes |
-| Trabalho (`implementation`, `testing`, `traceability`) | `not_started -> in_progress/blocked`; `in_progress -> completed/blocked`; no perfil leve, somente `traceability` aceita `not_started -> not_applicable` com motivo/evidencia; transicoes de retomada/invalidation permanecem como definidas acima |
-| Revisao (`codeReview`) | `not_started -> in_progress/blocked`; `in_progress -> approved/changes_requested/blocked`; `changes_requested/blocked -> in_progress`; `approved -> changes_requested/blocked` com motivo; pode ir a `not_started` por invalidacao com motivo |
-| Implantacao (`deployment`) | `not_started -> ready/blocked/not_applicable`; `ready -> in_progress/blocked/not_applicable`; `in_progress -> deployed/failed/blocked`; `failed/blocked -> in_progress`; `deployed/not_applicable` sao terminais |
+| Documentais (`specification`, `analysis`, `implementationPlan`, `planValidation`) | `not_started -> in_progress/blocked`; somente `specification` aceita `not_started -> approved` com evidência preexistente; no perfil leve, `analysis`, `implementationPlan` e `planValidation` aceitam `not_started -> not_applicable` com motivo/evidência; demais transições documentais existentes |
+| Trabalho (`implementation`, `testing`, `traceability`) | `not_started -> in_progress/blocked`; `in_progress -> completed/blocked`; no perfil leve, somente `traceability` aceita `not_started -> not_applicable` com motivo/evidência; transições de retomada/invalidation permanecem como definidas acima |
+| Revisão (`codeReview`) | `not_started -> in_progress/blocked`; `in_progress -> approved/changes_requested/blocked`; `changes_requested/blocked -> in_progress`; `approved -> changes_requested/blocked` com motivo; pode ir a `not_started` por invalidação com motivo |
+| Implantação (`deployment`) | `not_started -> ready/blocked/not_applicable`; `ready -> in_progress/blocked/not_applicable`; `in_progress -> deployed/failed/blocked`; `failed/blocked -> in_progress`; `deployed/not_applicable` são terminais |
 
 ## Derivacoes
 
-- `currentStage`: primeira etapa nao terminal; `null` quando todas forem
-  terminais. Valor derivado, nao armazenado.
+- `currentStage`: primeira etapa não terminal; `null` quando todas forem
+  terminais. Valor derivado, não armazenado.
 - `overallStatus`, por prioridade: `blocked`; `changes_requested`;
   `awaiting_approval`; `failed`; `completed` se deploy for `deployed` ou
   `not_applicable` aprovado; `not_started` se todas as etapas estiverem nesse
-  estado; caso contrario `in_progress`. Valor derivado, nao armazenado.
+  estado; caso contrário `in_progress`. Valor derivado, não armazenado.
 - progresso: etapas terminais sobre nove, arredondado para percentual inteiro.
   Terminais: `approved`, `completed`, `deployed` e `not_applicable` com motivo e
-  evidencia; em `deployment`, `not_applicable` tambem exige aprovador.
+  evidência; em `deployment`, `not_applicable` também exige aprovador.
 
 ## Limites
 
-O run nao recebe Jira IDs/historias/status nem dados sincronizados. Links de PR,
-testes e deploy sao evidencias manuais; sem integracao remota. Registros nao
-devem conter secrets, credenciais, dados pessoais ou copias de requisitos
-externos. Ferramentas nao inferem estados por Git, arquivos, PR, CI/CD ou
-ambientes. As views do Workbench sao somente leitura; ferramentas guardadas
-podem persistir apenas transicoes explicitamente solicitadas e validadas pelo
-contrato.
+O run não recebe Jira IDs/histórias/status nem dados sincronizados. Links de PR,
+testes e deploy são evidências manuais; sem integração remota. Registros não
+devem conter secrets, credenciais, dados pessoais ou cópias de requisitos
+externos. Estados não devem ser inferidos por Git, arquivos, PR, CI/CD ou
+ambientes: cada transição é uma ação explícita do agente ou da pessoa
+responsável, registrada no histórico e validada pelo contrato.

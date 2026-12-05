@@ -1,14 +1,12 @@
-# Instrucoes do GitHub Copilot
+# Instruções do GitHub Copilot
 
-Leia e siga as [instrucoes compartilhadas do workspace](../AGENTS.md) antes de
-analisar ou alterar o projeto. As definicoes canonicas do processo e dos gates
-estao em `sdd/core/`; papeis e workflows ficam em `sdd/agents/` e
-`sdd/workflows/`. Os standards estao em `sdd/standards/`.
+Leia e siga as [instruções compartilhadas do workspace](../AGENTS.md) antes de
+analisar ou alterar o projeto. As definições canônicas do processo e dos gates
+estão em `sdd/core/`; papéis e workflows ficam em `sdd/agents/` e
+`sdd/workflows/`. Os standards estão em `sdd/standards/`.
 
-Use os agentes e prompts deste diretorio para invocar os fluxos SDD. Nao copie
-para eles as instrucoes completas: mantenha-os como adaptadores para os papeis
-canonicos. Para criar ou atualizar registros SDD, use as ferramentas SDD
-Workbench; se nao estiverem disponiveis, reporte o bloqueio e nao grave os
-registros manualmente. Confira `sdd/config.json` antes de qualquer operacao de
-registro; com `sddWorkbench.enabled: false`, nao use o Workbench nem mantenha
-arquivos de run.
+Use os agentes e prompts deste diretório para invocar os fluxos SDD. Não copie
+para eles as instruções completas: mantenha-os como adaptadores para os papéis
+canônicos. Para criar ou atualizar registros SDD, mantenha diretamente o JSON
+`docs/plan/sdd-runs/<run-id>.json` conforme `sdd/core/governance.md` e valide
+com `python3 sdd/schemas/validate_run.py` após cada alteração.

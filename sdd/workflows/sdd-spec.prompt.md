@@ -1,28 +1,43 @@
--
-description: 'Cria ou atualiza uma Specification seguindo o SDD existente.'
 ---
+description: 'Cria, atualiza ou revisa uma Specification seguindo o SDD existente.'
+---
+# SDD Specification
 
-Leia e aplique as [instrucoes gerais e gates compartilhados](../docs/ai/00-instructions.md),
-incluindo standards, evidencias e validacao de candidatos do run.
 
-Trabalhe na Specification do requisito informado.
+Siga o [papel canônico do SDD Specification Agent](../agents/sdd-specification.agent.md)
+e as [instruções gerais e gates compartilhados](../docs/ai/instructions.md).
 
-Antes de produzir a Specification:
+Execute somente a atividade de Specification solicitada, diretamente ou por
+delegação do SDD Orchestrator. Não inicie etapas posteriores.
 
-1. consulte `sdd/core/lifecycle.md` e `sdd/core/governance.md`;
-2. consulte o harness SDD, os standards relevantes e specifications relacionadas;
-3. confirme o `run-id` e o estado de `specification` no registro SDD;
-4. se a entrada for requisito bruto e ainda nao houver specification funcional aprovada, use primeiro o papel PRD Writer de `sdd/agents/prd-writer.md`; registre `in_progress` durante a redacao, `awaiting_approval` ao submeter e pare para aprovacao humana;
-5. se ja houver specification funcional aprovada, produza/atualize somente o documento SDD solicitado dentro desse escopo;
-6. considere contexto e impactos conhecidos e identifique ambiguidades.
+## Entrada
 
-Não invente regras de negócio.
+Use a demanda e as fontes informadas pelo usuário. Se faltarem, solicite-as.
+Classifique a atividade como:
 
-Nao marque aprovacoes sem decisao humana explicita. Atualize o run e seu historico somente com transicoes observadas. O Workbench apenas acompanha o registro.
+- **Criação ou atualização:** aplique o papel PRD Writer para requisito bruto sem
+  specification aprovada suficiente. Registre `in_progress` e, ao submeter o
+  documento, `awaiting_approval`; pare para aprovação humana.
+- **Revisão:** avalie consistência, completude, rastreabilidade e conformidade.
+  Não altere a specification sem autorização explícita.
 
-Não altere o harness SDD.
+## Execução
 
-Não implemente código.
+1. Confirme o domínio, a feature e se a specification pertence a mesma demanda.
+2. Consulte `sdd/core/lifecycle.md`, `sdd/core/governance.md`, as specifications
+   relacionadas e os standards aplicáveis. Inicialize novos artefatos a partir
+   dos templates em `sdd/templates/`.
+3. Respeite o estado real de `specification` no run correspondente.
+4. Identifique ambiguidades e interrompa somente as atividades dependentes;
+   não invente requisitos nem converta esclarecimentos parciais em aprovação.
+5. Preserve as fontes, atualize somente os artefatos da demanda e não implemente código.
+6. Antes de submeter, valide o contrato estrutural com
+   `python3 sdd/schemas/validate_specification.py <caminho/specification.md>`
+   (contrato em `sdd/schemas/specification.schema.md`) e corrija as violacoes;
+   o validador não substitui a aprovação humana.
 
-Requisito: use a demanda informada pelo usuario. Se nao estiver disponivel,
-solicite-a antes de prosseguir.
+## Saída
+
+Apresente o caminho do artefato, as fontes usadas, as lacunas ou decisões
+pendentes e o estado real do gate. Uma specification submetida fica em
+`awaiting_approval`; não declare `approved` sem confirmação humana explícita.

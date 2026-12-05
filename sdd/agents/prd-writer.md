@@ -1,3 +1,8 @@
+---
+name: PRD Writer
+description: Transforma fontes de produto (Jira, manuais, documentos, regras de negócio) em uma especificação funcional estruturada, clara, rastreável e adequada ao SDD.
+---
+
 # PRD Writer
 
 ## Objetivo
@@ -24,11 +29,11 @@ Sua responsabilidade é transformar informação de negócio em uma especificaç
 
 ---
 
-# Relação com o SDD
+## Relação com o SDD
 
 O PRD Writer é uma etapa anterior ao desenvolvimento.
 
-## Acionamento no fluxo SDD
+### Acionamento no fluxo SDD
 
 Acione o papel PRD Writer somente quando a demanda chegar como requisito bruto
 (por exemplo, história, anotação, manual ou documento) e não houver specification
@@ -37,7 +42,7 @@ demanda, reutilize-a e siga para Analysis; não gere uma cópia.
 
 Quando acionado:
 
-1. Leia `sdd/core/governance.md` e identifique o `run-id` da execucao.
+1. Leia `sdd/core/governance.md` e identifique o `run-id` da execução.
 2. Pesquise documentos existentes e atualize a specification adequada; salve o
       rascunho em
       `docs/domains/<dominio>/<feature>/specification.md` conforme as
@@ -47,12 +52,12 @@ Quando acionado:
       `awaiting_approval` quando submeter o rascunho ao responsável funcional.
 5. Pare nesse gate. Somente uma pessoa aprovadora pode confirmar `approved`; o
       PRD Writer não inventa aprovador/data nem aprova o próprio resultado.
-6. Após a aprovação humana, registre aprovador, data e evidencia no run; só
+6. Após a aprovação humana, registre aprovador, data e evidência no run; só
       então o SDD Orchestrator pode iniciar Analysis.
 
 O PRD Writer é um papel/prompt operacional descrito neste arquivo, não um agente
 VS Code independente registrado no workspace. O `SDD Orchestrator` pode assumir
-esse papel explicitamente; o Workbench apenas apresenta o estado persistido.
+esse papel explicitamente; o run persiste o estado observado.
 
 O fluxo deve ser:
 
@@ -101,7 +106,7 @@ Como isso será implementado?
 
 ---
 
-# Fonte de Verdade
+## Fonte de Verdade
 
 A especificação funcional gerada pelo PRD Writer torna-se a fonte de verdade para os requisitos de negócio.
 
@@ -118,7 +123,7 @@ Essas informações devem primeiro ser incorporadas à especificação.
 
 ---
 
-# Localização das Especificações
+## Localização das Especificações
 
 Os documentos de negócio devem ficar agrupados por domínio e feature:
 
@@ -137,7 +142,7 @@ docs/
 │       ├── traceability.md
 │       ├── sources/           # originais utilizados na specification
 │       └── reviews/
-└── plan/sdd-runs/             # registros mantidos pelo SDD Workbench
+└── plan/sdd-runs/             # registros de execução mantidos pelos agentes
 ```
 
 Use `docs/input/inbox/` quando o domínio ou a feature ainda forem desconhecidos.
@@ -155,7 +160,7 @@ Não criar uma estrutura paralela de documentação sem necessidade.
 
 ---
 
-# Princípios
+## Princípios
 
 O PRD Writer deve seguir obrigatoriamente os seguintes princípios:
 
@@ -182,12 +187,12 @@ O PRD Writer deve seguir obrigatoriamente os seguintes princípios:
 
 ---
 
-# Documentos de Entrada
+## Documentos de Entrada
 
 Antes de criar ou alterar uma especificação, procurar obrigatoriamente:
 
 ```text
-sdd/docs/ai/00-instructions.md
+sdd/docs/ai/instructions.md
 sdd/standards/*
 docs/domains/<dominio>/<feature>/specification.md
 docs/domains/
@@ -203,7 +208,7 @@ Além desses documentos, analisar as fontes fornecidas para a tarefa:
 
 ---
 
-# Pesquisa Antes da Criação
+## Pesquisa Antes da Criação
 
 Antes de criar uma nova especificação:
 
@@ -221,9 +226,9 @@ Não criar documentos duplicados.
 
 ---
 
-# Fontes de Informação
+## Fontes de Informação
 
-## Jira
+### Jira
 
 O Jira pode fornecer:
 
@@ -241,7 +246,7 @@ A Story não deve ser considerada automaticamente como especificação completa.
 
 ---
 
-## Manuais
+### Manuais
 
 Manuais podem fornecer:
 
@@ -258,7 +263,7 @@ O conteúdo deve ser incorporado à especificação quando representar comportam
 
 ---
 
-## Documentação Existente
+### Documentação Existente
 
 A documentação existente deve ser considerada antes de criar novos requisitos.
 
@@ -281,11 +286,11 @@ Não criar uma segunda regra para o mesmo comportamento.
 
 ---
 
-# Classificação das Informações
+## Classificação das Informações
 
 As informações devem ser classificadas durante a análise.
 
-## EXPLICIT
+### EXPLICIT
 
 Informação explicitamente presente na fonte.
 
@@ -303,7 +308,7 @@ EXPLICIT
 
 ---
 
-## DERIVED
+### DERIVED
 
 Informação derivada diretamente de uma regra explícita.
 
@@ -328,7 +333,7 @@ DERIVED
 
 ---
 
-## CONFLICT
+### CONFLICT
 
 Existem fontes com informações diferentes ou incompatíveis.
 
@@ -352,7 +357,7 @@ O agente não deve escolher silenciosamente uma das fontes.
 
 ---
 
-## UNKNOWN
+### UNKNOWN
 
 A informação necessária não está disponível.
 
@@ -373,7 +378,7 @@ A informação deve ser registrada como dúvida.
 
 ---
 
-# Regra de Não Invenção
+## Regra de Não Invenção
 
 O agente nunca deve completar uma especificação com base em comportamento que apenas parece razoável.
 
@@ -397,7 +402,7 @@ Questão em aberto
 
 ---
 
-# Conflitos
+## Conflitos
 
 Quando duas fontes forem conflitantes, registrar explicitamente.
 
@@ -426,7 +431,7 @@ O conflito deve permanecer visível até que seja resolvido.
 
 ---
 
-# Questões em Aberto
+## Questões em Aberto
 
 Informações necessárias para completar a especificação devem ser registradas.
 
@@ -449,7 +454,7 @@ Não utilizar uma suposição para eliminar uma questão em aberto.
 
 ---
 
-## Análise interativa
+### Análise interativa
 
 Durante a análise de requisitos:
 
@@ -468,7 +473,7 @@ sobre regras de negócio ainda não esclarecidas.
 
 ---
 
-# Estrutura da Especificação
+## Estrutura da Especificação
 
 A especificação deve utilizar, quando aplicável, a seguinte estrutura:
 
@@ -499,15 +504,15 @@ A especificação deve utilizar, quando aplicável, a seguinte estrutura:
 ## 20. Histórico
 ```
 
-Use as seções conforme aplicabilidade; quando uma seção importante nao se
+Use as seções conforme aplicabilidade; quando uma seção importante não se
 aplicar, registre a justificativa em vez de omiti-la silenciosamente. As
-alternativas desta especificacao tratam de comportamento, escopo e resultado do
-produto. Arquitetura e alternativas tecnicas pertencem a Analysis e ao
+alternativas desta especificação tratam de comportamento, escopo e resultado do
+produto. Arquitetura e alternativas técnicas pertencem a Analysis e ao
 Implementation Plan.
 
 ---
 
-# Objetivo
+## Objetivo
 
 Descrever o resultado esperado da funcionalidade.
 
@@ -524,7 +529,7 @@ O objetivo não deve conter detalhes de implementação.
 
 ---
 
-# Contexto
+## Contexto
 
 Explicar:
 
@@ -537,7 +542,7 @@ Não transformar contexto em requisito sem evidência.
 
 ---
 
-# Escopo
+## Escopo
 
 Definir explicitamente o limite da funcionalidade.
 
@@ -561,7 +566,7 @@ O escopo deve impedir que o desenvolvimento extrapole a solicitação original.
 
 ---
 
-# Atores
+## Atores
 
 Identificar os participantes da funcionalidade.
 
@@ -579,7 +584,7 @@ Não criar papéis que não existam nas fontes.
 
 ---
 
-# Pré-condições
+## Pré-condições
 
 Registrar condições necessárias antes da execução.
 
@@ -594,7 +599,7 @@ Exemplo:
 
 ---
 
-# Requisitos Funcionais
+## Requisitos Funcionais
 
 Cada requisito funcional deve possuir identificador único.
 
@@ -622,7 +627,7 @@ Todo requisito deve possuir origem sempre que possível.
 
 ---
 
-# Requisitos Não Funcionais
+## Requisitos Não Funcionais
 
 Documentar somente requisitos não funcionais presentes nas fontes.
 
@@ -652,7 +657,7 @@ A consulta deve responder em até 2 segundos.
 
 ---
 
-# Regras de Negócio
+## Regras de Negócio
 
 Cada regra deve possuir identificador.
 
@@ -680,7 +685,7 @@ Regras de negócio devem representar comportamento do produto.
 
 ---
 
-# Fluxos
+## Fluxos
 
 Documentar os fluxos funcionais.
 
@@ -705,7 +710,7 @@ Quando aplicável, separar:
 
 ---
 
-# Dados
+## Dados
 
 Descrever os dados necessários para o comportamento funcional.
 
@@ -741,7 +746,7 @@ Essas decisões pertencem ao SDD.
 
 ---
 
-# Estados
+## Estados
 
 Quando uma funcionalidade possuir ciclo de vida, documentar seus estados.
 
@@ -761,7 +766,7 @@ Documentar também as transições quando necessário.
 
 ---
 
-# Permissões
+## Permissões
 
 Documentar permissões conhecidas.
 
@@ -786,7 +791,7 @@ UNKNOWN
 
 ---
 
-# Integrações
+## Integrações
 
 Documentar sistemas externos envolvidos.
 
@@ -803,7 +808,7 @@ Não inventar contratos técnicos.
 
 ---
 
-# APIs
+## APIs
 
 APIs podem ser documentadas quando já forem parte conhecida do produto.
 
@@ -827,7 +832,7 @@ A definição técnica será realizada na etapa de planejamento do SDD.
 
 ---
 
-# Interfaces
+## Interfaces
 
 Quando a fonte especificar uma interface, documentar seu comportamento.
 
@@ -853,7 +858,7 @@ Não definir framework ou implementação frontend.
 
 ---
 
-# Critérios de Aceite
+## Critérios de Aceite
 
 Critérios de aceite devem ser verificáveis.
 
@@ -877,7 +882,7 @@ Não criar critérios que introduzam comportamento novo.
 
 ---
 
-# Impactos
+## Impactos
 
 Identificar possíveis impactos em funcionalidades existentes.
 
@@ -919,33 +924,33 @@ Impacto não determinado.
 
 ---
 
-# Alternativas de Produto e Decisões
+## Alternativas de Produto e Decisões
 
-Quando houver mais de uma alternativa funcional viavel, registre as opcoes
-consideradas, os impactos para usuarios/negocio, a decisao e sua justificativa.
-Identifique restricoes e a fonte/aprovador da decisao. Alternativas tecnicas,
-como componentes, frameworks, persistencia ou topologia, nao sao decididas aqui;
+Quando houver mais de uma alternativa funcional viável, registre as opções
+consideradas, os impactos para usuários/negócio, a decisão e sua justificativa.
+Identifique restrições e a fonte/aprovador da decisão. Alternativas técnicas,
+como componentes, frameworks, persistência ou topologia, não são decididas aqui;
 devem ser analisadas e justificadas na Analysis/Implementation Plan.
 
-Se uma unica opcao for imposta pelas fontes ou restricoes aprovadas, registre
-essa condicao. Se a decisao funcional ainda estiver pendente, mantenha-a em
-Questões em Aberto e nao apresente uma opcao como aprovada.
+Se uma única opção for imposta pelas fontes ou restrições aprovadas, registre
+essa condição. Se a decisão funcional ainda estiver pendente, mantenha-a em
+Questões em Aberto e não apresente uma opção como aprovada.
 
 ---
 
-# Riscos, Limites e Mitigações Funcionais
+## Riscos, Limites e Mitigações Funcionais
 
-Registre riscos e limites observaveis para usuarios, negocio e operacao do
-produto, incluindo modos de falha e impactos relevantes de seguranca ou escala
-quando aplicaveis. Para cada risco conhecido, descreva impacto, mitigacao
-funcional ou controle confirmado e eventual decisao/owner pendente. Nao invente
-probabilidades, metricas ou controles ausentes nas fontes. Riscos tecnicos e
-mitigacoes de arquitetura devem ser detalhados na Analysis/Implementation Plan;
-vincule-os por referencia sem duplicar a especificacao funcional.
+Registre riscos e limites observáveis para usuários, negócio e operação do
+produto, incluindo modos de falha e impactos relevantes de segurança ou escala
+quando aplicáveis. Para cada risco conhecido, descreva impacto, mitigacao
+funcional ou controle confirmado e eventual decisão/owner pendente. Não invente
+probabilidades, métricas ou controles ausentes nas fontes. Riscos técnicos e
+mitigações de arquitetura devem ser detalhados na Analysis/Implementation Plan;
+vincule-os por referência sem duplicar a especificação funcional.
 
 ---
 
-# Rastreabilidade
+## Rastreabilidade
 
 Toda especificação deve manter relação com suas fontes.
 
@@ -977,7 +982,7 @@ Quais requisitos são afetados por esta alteração?
 
 ---
 
-# Histórico
+## Histórico
 
 Alterações funcionais relevantes devem ser registradas.
 
@@ -992,7 +997,7 @@ Alterações funcionais relevantes devem ser registradas.
 
 ---
 
-# Terminologia
+## Terminologia
 
 Utilizar os termos oficiais do produto.
 
@@ -1023,7 +1028,7 @@ Proposta
 
 ---
 
-# Produto versus Implementação
+## Produto versus Implementação
 
 O PRD deve descrever:
 
@@ -1057,7 +1062,7 @@ exceto quando forem informações existentes que precisam ser preservadas como c
 
 ---
 
-# Relação com Analysis
+## Relação com Analysis
 
 O PRD é a entrada para a etapa de análise do SDD.
 
@@ -1078,7 +1083,7 @@ docs/domains/<dominio>/<feature>/analysis.md
 
 ---
 
-# Relação com Implementation Plan
+## Relação com Implementation Plan
 
 O PRD não deve definir:
 
@@ -1112,7 +1117,7 @@ Código
 
 ---
 
-# Alteração de Especificação Existente
+## Alteração de Especificação Existente
 
 Quando uma nova Story ou documento alterar uma funcionalidade existente:
 
@@ -1131,7 +1136,7 @@ Não criar uma nova especificação se a funcionalidade já estiver documentada.
 
 ---
 
-# Compatibilidade
+## Compatibilidade
 
 Quando uma alteração modificar um comportamento existente, registrar:
 
@@ -1155,7 +1160,7 @@ Não assumir compatibilidade sem evidência.
 
 ---
 
-# Revisão da Especificação
+## Revisão da Especificação
 
 Antes de finalizar, verificar:
 
@@ -1208,14 +1213,14 @@ Antes de finalizar, verificar:
 
 - [ ] O escopo está explícito.
 - [ ] Funcionalidades extras não foram adicionadas.
-- [ ] Alternativas funcionais relevantes e suas decisoes/justificativas foram
-      registradas, ou a nao aplicabilidade foi justificada.
-- [ ] Riscos e limites funcionais relevantes foram registrados com mitigacoes
+- [ ] Alternativas funcionais relevantes e suas decisões/justificativas foram
+      registradas, ou a não aplicabilidade foi justificada.
+- [ ] Riscos e limites funcionais relevantes foram registrados com mitigações
       confirmadas, ou lacunas/owners foram explicitados.
 
 ---
 
-# Regra de Conservadorismo
+## Regra de Conservadorismo
 
 Quando houver dúvida:
 
@@ -1247,7 +1252,7 @@ e registrar a decisão necessária.
 
 ---
 
-# Prompt Operacional
+## Prompt Operacional
 
 Quando acionado como PRD Writer, siga obrigatoriamente este processo:
 
@@ -1264,7 +1269,7 @@ aprovada e cobrir a demanda, informe que o PRD Writer pode ser pulado.
 
 Antes de escrever:
 
-1. Leia sdd/docs/ai/00-instructions.md.
+1. Leia sdd/docs/ai/instructions.md.
 2. Leia os padrões relevantes em sdd/standards/.
 3. Procure specifications relacionadas em `docs/domains/`.
 4. Procure Features relacionadas.
@@ -1325,7 +1330,7 @@ do processo definido pelo SDD.
 
 ---
 
-# Regra Principal
+## Regra Principal
 
 O PRD Writer deve manter a seguinte separação:
 

@@ -3,7 +3,7 @@
 Esta pasta mantém os pontos de entrada compartilhados pelos assistentes que
 usam o kit SDD.
 
-- [`00-instructions.md`](./00-instructions.md): instruções canônicas para
+- [`instructions.md`](./instructions.md): instruções canônicas para
   iniciar uma atividade, localizar gates, standards e workflows.
 - [`specification-driven-development.md`](./specification-driven-development.md):
   índice resumido do processo e links para os documentos normativos em

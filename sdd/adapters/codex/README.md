@@ -1,5 +1,5 @@
 # Codex
 
-O ponto de entrada compativel com esta estrutura e `AGENTS.md`. A configuracao
-especifica do Codex ainda nao foi adicionada; consulte os papeis e workflows
+O ponto de entrada compatível com esta estrutura e `AGENTS.md`. A configuração
+específica do Codex ainda não foi adicionada; consulte os papéis e workflows
 compartilhados em `sdd/agents/` e `sdd/workflows/`.
