@@ -60,9 +60,9 @@ Ao criar ou atualizar um run:
   aprovadores, datas ou evidências sem confirmação humana;
 - execute `python3 sdd/schemas/validate_run.py docs/plan/sdd-runs/<run-id>.json`
   após cada alteração e corrija qualquer erro antes de continuar;
-- para as operações do dia a dia (criar run, iniciar etapa, registrar gate e
-  consultar estado), prefira `python3 sdd/scripts/control.py`
-  (`new`, `start`, `set`, `request`, `gate`, `status`): o script aplica a
+- para as operações do dia a dia (criar run, iniciar etapa, registrar gate,
+  vincular artefatos e consultar estado), prefira `python3 sdd/scripts/control.py`
+  (`new`, `start`, `set`, `request`, `gate`, `artifact`, `status`): o script aplica a
   máquina de estados, os gates e o histórico append-only em código e valida
   o resultado com o contrato acima — sem necessidade de reler
   `sdd/core/governance.md` a cada transição.

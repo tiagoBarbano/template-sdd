@@ -216,6 +216,119 @@ class ControlTest(unittest.TestCase):
 
     # --- status ---------------------------------------------------------------
 
+    # --- artifact (vinculacao de artefatos) ---------------------------------
+
+    def test_artifact_vincula_especificacao_sem_alterar_estados(self) -> None:
+        self.new_run()
+        before = self.assert_valid(self.runs / "checkout-pagination.json")
+        result = run_cli(
+            "artifact", "checkout-pagination", "specification",
+            "docs/domains/checkout/specification.md", cwd=self.tmp,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = self.assert_valid(self.runs / "checkout-pagination.json")
+        self.assertEqual(
+            data["artifacts"]["specification"],
+            "docs/domains/checkout/specification.md",
+        )
+        # Artefato e vinculo, nao estado: nada mais muda.
+        self.assertEqual(data["stages"], before["stages"])
+        self.assertEqual(data["history"], before["history"])
+
+    def test_artifact_rejeita_chave_desconhecida(self) -> None:
+        self.new_run()
+        result = run_cli(
+            "artifact", "checkout-pagination", "qcRelatorio", "docs/x.md", cwd=self.tmp,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("chave desconhecida", result.stderr)
+
+    def test_artifact_rejeita_valor_fora_de_md(self) -> None:
+        self.new_run()
+        result = run_cli(
+            "artifact", "checkout-pagination", "specification", "docs/x.txt", cwd=self.tmp,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(".md", result.stderr)
+
+    def test_artifact_pullrequest_exige_url(self) -> None:
+        self.new_run()
+        ruim = run_cli(
+            "artifact", "checkout-pagination", "pullRequest", "PR-123", cwd=self.tmp,
+        )
+        self.assertNotEqual(ruim.returncode, 0)
+        self.assertIn("http", ruim.stderr)
+        bom = run_cli(
+            "artifact", "checkout-pagination", "pullRequest",
+            "https://github.com/org/repo/pull/123", cwd=self.tmp,
+        )
+        self.assertEqual(bom.returncode, 0, bom.stderr)
+        data = self.assert_valid(self.runs / "checkout-pagination.json")
+        self.assertEqual(
+            data["artifacts"]["pullRequest"],
+            "https://github.com/org/repo/pull/123",
+        )
+
+    # --- rota lightweight completa -------------------------------------------
+
+    def test_fluxo_lightweight_completo(self) -> None:
+        # Correcao localizada: specification preexistente ja aprovada e
+        # importada no `new`; etapas dispensaveis saem por not_applicable
+        # com motivo + evidencia; obrigatorias (implementacao, testes,
+        # revisao independente e PR) permanecem.
+        result = run_cli(
+            "new", "fix-carrinho", "--project", "demo",
+            "--workflow", "lightweight",
+            "--approver", "Ana", "--evidence", "spec aprovada no PR #10",
+            cwd=self.tmp,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        run_id = "fix-carrinho"
+        data = self.assert_valid(self.runs / f"{run_id}.json")
+        self.assertEqual(data["workflow"], "lightweight")
+        self.assertEqual(data["stages"]["specification"]["status"], "approved")
+
+        def must(*args: str) -> None:
+            res = run_cli(*args, cwd=self.tmp)
+            self.assertEqual(res.returncode, 0, f"{args}: {res.stderr}")
+
+        # Vincula a specification aprovada existente ao run.
+        must("artifact", run_id, "specification", "docs/domains/carrinho/specification.md")
+
+        # Etapas dispensaveis: not_applicable exige motivo + evidencia.
+        must("set", run_id, "analysis", "not_applicable",
+             "--reason", "correcao mecanica sem impacto arquitetural",
+             "--evidence", "diff isolado em um componente")
+        must("set", run_id, "implementationPlan", "not_applicable",
+             "--reason", "correcao localizada sem plano dedicado",
+             "--evidence", "correcao de um arquivo")
+        must("set", run_id, "planValidation", "not_applicable",
+             "--reason", "sem plano a validar",
+             "--evidence", "etapa dispensada no perfil lightweight")
+
+        # Obrigatorias.
+        must("start", run_id, "implementation")
+        must("set", run_id, "implementation", "completed", "--evidence", "correcao no PR #11")
+        must("start", run_id, "testing")
+        must("set", run_id, "testing", "completed", "--evidence", "teste de regressao verde no CI")
+        must("set", run_id, "traceability", "not_applicable",
+             "--reason", "sem requisito novo a rastrear",
+             "--evidence", "spec preexistente coberta por teste de regressao")
+        must("start", run_id, "codeReview")
+        must("gate", run_id, "codeReview", "--approver", "Carla", "--evidence", "PR #11 aprovado")
+        must("set", run_id, "deployment", "ready", "--evidence", "janela de deploy")
+        must("start", run_id, "deployment")
+        must("gate", run_id, "deployment",
+             "--approver", "Daniela", "--evidence", "hotfix 1.0.1 em producao",
+             "--environment", "prod", "--version", "1.0.1")
+
+        data = self.assert_valid(self.runs / f"{run_id}.json")
+        self.assertEqual(data["stages"]["analysis"]["status"], "not_applicable")
+        self.assertEqual(data["stages"]["traceability"]["status"], "not_applicable")
+        self.assertEqual(data["stages"]["codeReview"]["status"], "approved")
+        self.assertEqual(data["stages"]["deployment"]["status"], "deployed")
+        self.assertEqual(data["artifacts"]["specification"], "docs/domains/carrinho/specification.md")
+
     def test_status_mostra_derivacoes(self) -> None:
         self.new_run()
         result = run_cli("status", "checkout-pagination", cwd=self.tmp)

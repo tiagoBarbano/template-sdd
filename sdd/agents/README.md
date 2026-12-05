@@ -363,7 +363,7 @@ políticas e procedência dos componentes.
   `docs/plan/sdd-runs/<run-id>.json` (contrato em `../core/governance.md`,
   validado por `../schemas/validate_run.py`). As transições do dia a dia
   podem ser registradas por `../scripts/control.py` (`new`, `start`, `set`,
-  `request`, `gate`, `status`), que aplica a máquina de estados em código;
+  `request`, `gate`, `artifact`, `status`), que aplica a máquina de estados em código;
   `request` + `gate` implementam o fluxo de aprovação com confirmação
   humana explícita.
 

@@ -35,7 +35,7 @@ sdd init --assistant copilot --stack java
 | `sdd update [pasta]` | reaplica a versão do kit, preservando edições locais |
 | `sdd list` | lista assistentes e stacks disponíveis |
 | `sdd validate [pasta]` | roda o verificador de consistência no destino |
-| `sdd run <new\|start\|set\|request\|gate\|status> ...` | controla registros de execução SDD (delega para `sdd/scripts/control.py`; em projetos instalados o script está disponível sem o CLI) |
+| `sdd run <new\|start\|set\|request\|gate\|artifact\|status> ...` | controla registros de execução SDD (delega para `sdd/scripts/control.py`; em projetos instalados o script está disponível sem o CLI) |
 
 ## Wizard (modo guiado)
 

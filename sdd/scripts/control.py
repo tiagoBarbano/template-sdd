@@ -7,6 +7,7 @@ Uso:
     python3 sdd/scripts/control.py set <run> <etapa> <estado> [opcoes]
     python3 sdd/scripts/control.py request <run> <etapa>
     python3 sdd/scripts/control.py gate <run> <etapa> [opcoes]
+    python3 sdd/scripts/control.py artifact <run> <chave> <caminho-ou-url>
     python3 sdd/scripts/control.py status <run>
 
 Fluxo de aprovacao: o agente executa `request` (que registra o gate como
@@ -31,6 +32,10 @@ O script NAO aprova nada por conta propria: `gate` formaliza apenas o
 registro de uma decisao humana ja tomada (aprovador e evidencia sao
 informados por quem opera). Nenhum estado e inferido de Git, PR, CI ou
 arquivos; cada transicao e uma acao explicita.
+
+`artifact` vincula um caminho (.md) ou URL (pullRequest) a artifacts.<chave>
+sem alterar estados nem o historico; no perfil 'lightweight' e o meio de
+vincular a specification aprovada existente ao run.
 
 Estados e ordem de etapas vem de sdd/schemas/validate_run.py (fonte
 maquina do contrato; norma textual em sdd/core/governance.md).
@@ -66,7 +71,7 @@ WORK_STAGES = {"implementation", "testing", "traceability"}
 TRANSITIONS: dict[str, dict[str, set[str]]] = {
     # Documentais: specification, analysis, implementationPlan, planValidation.
     "document": {
-        "not_started": {"in_progress", "blocked"},
+        "not_started": {"in_progress", "blocked", "not_applicable"},
         # 'approved' direto de 'in_progress': o comando `gate` registra a
         # aprovacao humana do trabalho em andamento; 'awaiting_approval'
         # permanece disponivel como estado intermediario explicito.
@@ -78,7 +83,7 @@ TRANSITIONS: dict[str, dict[str, set[str]]] = {
     },
     # Trabalho: implementation, testing, traceability.
     "work": {
-        "not_started": {"in_progress", "blocked"},
+        "not_started": {"in_progress", "blocked", "not_applicable"},
         "in_progress": {"completed", "blocked"},
         "completed": {"in_progress", "not_started"},
         "blocked": {"in_progress", "not_started"},
@@ -494,6 +499,31 @@ def cmd_request(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_artifact(args: argparse.Namespace) -> int:
+    """Vincula um artefato ao run (artifacts.<chave> = caminho/URL).
+
+    nao altera estados nem o historico: artefatos sao vinculos, nao
+    estados. O updatedAt raiz permanece alinhado ao ultimo evento.
+    """
+    path = resolve_run(Path(args.runs_dir) if args.runs_dir else Path.cwd() / "docs" / "plan" / "sdd-runs", args.run)
+    data = load_run(path)
+    if args.key not in vr.ARTIFACT_MD_KEYS and args.key != "pullRequest":
+        raise SystemExit(
+            f"chave desconhecida '{args.key}' (validos: {', '.join(sorted(vr.ARTIFACT_MD_KEYS | {'pullRequest'}))})"
+        )
+    value = args.value.strip()
+    if not value:
+        raise SystemExit("caminho/URL do artefato obrigatorio")
+    if args.key != "pullRequest" and not value.endswith(".md"):
+        raise SystemExit("artefatos md devem terminar em .md")
+    if args.key == "pullRequest" and not value.startswith(("http://", "https://")):
+        raise SystemExit("pullRequest deve ser uma URL http(s)")
+    data.setdefault("artifacts", {})[args.key] = value
+    save_run(path, data)
+    print(f"artifacts.{args.key} = {value} (run {path.stem})")
+    return 0
+
+
 def derive(data: dict) -> dict:
     stages = data["stages"]
     current = None
@@ -608,6 +638,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_request.add_argument("--actor", default="agente-sdd")
     p_request.add_argument("--evidence", action="append", help="evidencia da submissao (pode repetir)")
     p_request.set_defaults(func=cmd_request)
+
+    p_artifact = sub.add_parser("artifact", help="vincula um artefato ao run (ex.: specification, independentReview, pullRequest)")
+    p_artifact.add_argument("run")
+    p_artifact.add_argument("key", help="specification | analysis | implementationPlan | traceability | independentReview | checklist | pullRequest")
+    p_artifact.add_argument("value", help="caminho relativo do .md ou URL (pullRequest)")
+    p_artifact.set_defaults(func=cmd_artifact)
 
     p_status = sub.add_parser("status", help="mostra estado atual, derivacoes e ultimo evento")
     p_status.add_argument("run")

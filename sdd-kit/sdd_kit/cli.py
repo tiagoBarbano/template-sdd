@@ -269,7 +269,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_run = sub.add_parser(
         "run",
-        help="controla registros de execução (new, start, set, gate, status)",
+        help="controla registros de execução (new, start, set, request, gate, artifact, status)",
         description=(
             "Delega para sdd/scripts/control.py do kit. Em projetos instalados, "
             "o mesmo controle está disponível em sdd/scripts/control.py sem precisar do CLI."

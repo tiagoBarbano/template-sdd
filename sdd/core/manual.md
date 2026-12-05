@@ -393,9 +393,19 @@ O andamento da entrega fica registrado em
 pelos agentes: o contrato e os gates estão em
 [governance.md](governance.md), o schema em
 `sdd/schemas/sdd-run.schema.json` e a validação em
-`sdd/schemas/validate_run.py`. Não há extensão, plugin nem comandos
-especiais: registre no run apenas transições e fatos observados, e valide o
-arquivo após cada alteração.
+`sdd/schemas/validate_run.py`. Não há extensão, plugin nem chave de
+configuração: registre no run apenas transições e fatos observados, e
+valide o arquivo após cada alteração.
+
+Para as operações do dia a dia existe `sdd/scripts/control.py` (`new`,
+`start`, `set`, `request`, `gate`, `artifact`, `status`), que aplica a
+máquina de estados, os gates e o histórico append-only em código e valida o
+resultado com o contrato antes de gravar; o fluxo de aprovação é mediado por
+`request` (pedido ao humano) e `gate` (registro após confirmação explícita).
+No perfil `lightweight`, `new --workflow lightweight` exige a specification
+pré-aprovada (`--approver` + `--evidence`), `artifact` vincula os artefatos
+ao run e as etapas dispensáveis saem por
+`set <etapa> not_applicable --reason ... --evidence ...`.
 
 ## Exemplo deste repositório
 Use o [índice de domínios e features](../../docs/domains/README.md) para localizar

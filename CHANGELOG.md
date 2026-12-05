@@ -37,7 +37,7 @@ que a última entrada do changelog corresponda à versão do kit.
   `sdd/scripts/check_consistency.py`, usadas pelo `sdd validate` em
   destinos instalados.
 - `sdd/scripts/control.py`: controle determinístico do registro de execução
-  (`new`, `start`, `set`, `request`, `gate` e `status`). Aplica em código a
+  (`new`, `start`, `set`, `request`, `gate`, `artifact` e `status`). Aplica em código a
   máquina de estados, os gates de aprovação e o histórico append-only de
   `sdd/core/governance.md`, validando o resultado com `validate_run.py`
   antes de gravar — agentes deixam de reler o contrato a cada transição.
@@ -46,6 +46,14 @@ que a última entrada do changelog corresponda à versão do kit.
   revisar; o agente só aciona `gate` após confirmação explícita na conversa.
   O CLI expõe o mesmo controle via `sdd run` (delegação para o mesmo
   script); testes em `sdd-kit/tests/test_control.py`.
+- Rota `lightweight` operável ponta a ponta via `control.py`: `new
+  --workflow lightweight --approver ... --evidence ...` importa a
+  specification pré-aprovada; `artifact` vincula artefatos (ex.: a
+  specification existente) ao run; as etapas dispensáveis
+  (`analysis`, `implementationPlan`, `planValidation`, `traceability`)
+  saem por `set <etapa> not_applicable --reason ... --evidence ...`
+  (exigidos), enquanto `implementation`, `testing` e `codeReview`
+  permanecem obrigatórios.
 - `sdd/scripts/hooks/pre-commit`: enforcement local opcional que valida os
   runs staged (`validate_run.py`) e a consistência do kit antes de cada
   commit — funciona sem GitHub Actions/CI remoto; repositórios sem o kit
