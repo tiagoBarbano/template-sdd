@@ -13,8 +13,11 @@ até a revisão e, quando aplicável, a implantação.
 - `sdd/templates/`: modelos para inicializar documentos do workspace e os
   artefatos de cada etapa (specification, analysis, plano, rastreabilidade,
   revisão independente e esqueleto de run).
-- `sdd/schemas/`: contrato estrutural da specification, documentação sobre
-  schemas e contratos operacionais.
+- `sdd/schemas/`: contrato estrutural da specification e do registro de
+  execução, com os validadores `validate_specification.py` e
+  `validate_run.py` e fixtures de regressão.
+- `sdd/scripts/`: verificador de consistência do kit
+  (`check_consistency.py`).
 - `sdd/adapters/`: mapa dos pontos de entrada específicos de cada ferramenta.
 - `sdd/docs/ai/`: índices e instruções de entrada para assistentes.
 - `docs/input/inbox/`: fontes recebidas ainda sem domínio/feature identificados.
@@ -187,10 +190,10 @@ python3 sdd/scripts/check_consistency.py
 ```
 
 O verificador checa H1 único, saltos de nível, links internos, frontmatter de
-agents e workflows, nomenclatura kebab-case, a estrutura de `quality/`, a
-versão em [`sdd/VERSION`](sdd/VERSION) e o
+agents e workflows, nomenclatura kebab-case, a estrutura de `quality/`, os
+schemas de run, a versão em [`sdd/VERSION`](sdd/VERSION) e o
 [changelog](CHANGELOG.md) (detalhes em
 [`sdd/scripts/README.md`](sdd/scripts/README.md)). O CI
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) executa este
-verificador e os testes de regressão do
-[validador de specifications](sdd/schemas/README.md).
+verificador e os testes de regressão dos validadores de
+[specifications](sdd/schemas/README.md) e de [runs](sdd/schemas/validate_run.py).
