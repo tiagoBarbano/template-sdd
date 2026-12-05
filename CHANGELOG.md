@@ -8,6 +8,28 @@ A versão atual está em [`sdd/VERSION`](sdd/VERSION); o verificador
 [`sdd/scripts/check_consistency.py`](sdd/scripts/check_consistency.py) garante
 que a última entrada do changelog corresponda à versão do kit.
 
+## [1.1.0] - 2026-12-05
+
+### Adicionado
+
+- Cinco agentes standalone de avaliação sob demanda (`type: standalone`,
+  somente-leitura, sem depender do orquestrador): `sdd-security`,
+  `sdd-vulnerability`, `sdd-lgpd`, `sdd-integration-contract` e
+  `sdd-quality-audit`; com forwarders nos adaptadores de Copilot
+  (`.github/agents/`) e OpenCode (`.opencode/agents/`) e registro em
+  `sdd/docs/ai/instructions.md`.
+- `sdd/schemas/agent-result.schema.json`: envelope mínimo comum aos
+  relatórios dos agentes standalone.
+- `sdd-kit/`: CLI (`sdd`) que instala o kit em um projeto escolhendo
+  assistente de IA, stack e pasta de destino. Comandos `wizard`, `init`,
+  `update`, `list` e `validate`; o `wizard` guia a instalação passo a passo
+  para quem não quer usar flags; manifesto `.sdd/manifest.json` preserva
+  edições locais em reinstalações; poda links órfãos dos standards após
+  filtragem por stack; testes unitários executados no CI.
+- Flags `--root` e `--skip-release-checks` em
+  `sdd/scripts/check_consistency.py`, usadas pelo `sdd validate` em
+  destinos instalados.
+
 ## [1.0.0] - 2026-12-05
 
 Primeira versão totalmente padronizada do kit: nomenclatura em inglês

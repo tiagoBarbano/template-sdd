@@ -13,3 +13,27 @@ Este arquivo e o ponto de entrada para as instruções canônicas do SDD.
 
 Antes de operar registros, siga `AGENTS.md` e o contrato em
 `sdd/core/governance.md`; valide o run com `sdd/schemas/validate_run.py`.
+
+## Agentes standalone de avaliação
+
+Além dos agentes integrados ao ciclo de vida, o kit possui agentes avulsos
+(`type: standalone` no frontmatter) que podem ser invocados a qualquer momento,
+não dependem do orquestrador nem do lifecycle e operam em modo somente-leitura
+por padrão. Seus relatórios seguem o envelope comum em
+`sdd/schemas/agent-result.schema.json`:
+
+- `sdd/agents/sdd-security.agent.md`: avaliação de segurança (ameaças,
+  controles ausentes, mitigações).
+- `sdd/agents/sdd-vulnerability.agent.md`: vulnerabilidades e cadeia de
+  suprimentos (dependências, imagens, SBOM).
+- `sdd/agents/sdd-lgpd.agent.md`: privacidade e tratamento de dados pessoais
+  (apoio de engenharia, não parecer jurídico).
+- `sdd/agents/sdd-integration-contract.agent.md`: fronteiras de integração e
+  compatibilidade de contratos entre serviços e sistemas.
+- `sdd/agents/sdd-quality-audit.agent.md`: auditoria de qualidade,
+  rastreabilidade e coerência arquitetural dos artefatos.
+
+Use-os sob demanda, quando o contexto da tarefa pedir (ex.: antes de gates de
+implementação para segurança; quando o fluxo tratar de dados pessoais para
+LGPD; após mudanças de API ou contratos para integração).
+
