@@ -29,6 +29,16 @@ que a última entrada do changelog corresponda à versão do kit.
 - Flags `--root` e `--skip-release-checks` em
   `sdd/scripts/check_consistency.py`, usadas pelo `sdd validate` em
   destinos instalados.
+- `sdd/scripts/control.py`: controle determinístico do registro de execução
+  (`new`, `start`, `set`, `request`, `gate` e `status`). Aplica em código a
+  máquina de estados, os gates de aprovação e o histórico append-only de
+  `sdd/core/governance.md`, validando o resultado com `validate_run.py`
+  antes de gravar — agentes deixam de reler o contrato a cada transição.
+  O fluxo de aprovação é interativo: `request` registra o gate como
+  `awaiting_approval` (quando documental) e imprime o critério para o humano
+  revisar; o agente só aciona `gate` após confirmação explícita na conversa.
+  O CLI expõe o mesmo controle via `sdd run` (delegação para o mesmo
+  script); testes em `sdd-kit/tests/test_control.py`.
 
 ## [1.0.0] - 2026-12-05
 

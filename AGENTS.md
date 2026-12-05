@@ -59,7 +59,19 @@ Ao criar ou atualizar um run:
 - não invente dados para satisfazer validações nem atribua aprovações,
   aprovadores, datas ou evidências sem confirmação humana;
 - execute `python3 sdd/schemas/validate_run.py docs/plan/sdd-runs/<run-id>.json`
-  após cada alteração e corrija qualquer erro antes de continuar.
+  após cada alteração e corrija qualquer erro antes de continuar;
+- para as operações do dia a dia (criar run, iniciar etapa, registrar gate e
+  consultar estado), prefira `python3 sdd/scripts/control.py`
+  (`new`, `start`, `set`, `request`, `gate`, `status`): o script aplica a
+  máquina de estados, os gates e o histórico append-only em código e valida
+  o resultado com o contrato acima — sem necessidade de reler
+  `sdd/core/governance.md` a cada transição.
+- fluxo de aprovação: ao concluir o trabalho de um gate, execute
+  `control.py request <run> <etapa>`, apresente o pedido impresso ao humano
+  na conversa e aguarde confirmação explícita. Somente depois da
+  confirmação, acione `gate` com `--approver` e `--evidence`. Nunca registre
+  um gate sem essa confirmação; o script exige os dois dados, mas a decisão
+  é sempre humana.
 
 O processo SDD, suas aprovações humanas e seus standards são sempre
 obrigatórios; o registro apenas os torna auditáveis.

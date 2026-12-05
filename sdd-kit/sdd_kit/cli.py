@@ -221,6 +221,16 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return result.returncode
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    """Delega para sdd/scripts/control.py (logica unica do kit)."""
+    kit_root = _kit_root(args)
+    control = kit_root / "sdd" / "scripts" / "control.py"
+    if not control.is_file():
+        raise SystemExit(f"'{control}' não encontrado no kit")
+    result = subprocess.run([sys.executable, str(control), *args.run_args])
+    return result.returncode
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sdd",
@@ -256,6 +266,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_validate = sub.add_parser("validate", help="roda o verificador de consistência no destino")
     p_validate.add_argument("target", nargs="?", default=None)
     p_validate.set_defaults(func=cmd_validate)
+
+    p_run = sub.add_parser(
+        "run",
+        help="controla registros de execução (new, start, set, gate, status)",
+        description=(
+            "Delega para sdd/scripts/control.py do kit. Em projetos instalados, "
+            "o mesmo controle está disponível em sdd/scripts/control.py sem precisar do CLI."
+        ),
+    )
+    p_run.add_argument("run_args", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
+    p_run.set_defaults(func=cmd_run)
 
     return parser
 

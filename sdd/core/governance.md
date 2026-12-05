@@ -13,6 +13,13 @@ verificador `sdd/schemas/validate_run.py`; nenhuma extensao ou plugin e
 necessario. Ferramentas externas podem ler o arquivo, mas nao definem o contrato
 nem inferem aprovacao, estado ou evidencia.
 
+Operacionalmente, as transicoes podem ser registradas por
+`sdd/scripts/control.py`, que aplica este contrato em codigo (criacao de run,
+transicoes validadas, gates de aprovacao, historico append-only e consulta de
+estado) e valida o resultado com `sdd/schemas/validate_run.py` antes de gravar.
+O script nao aprova nada por conta propria e nao infere estados; este documento
+permanece como fonte normativa.
+
 O registro e obrigatorio em todas as entregas delimitadas do processo SDD.
 Nao ha chave de ligacao/desligacao: o arquivo de run e criado no inicio do
 trabalho e comitado junto com os artefatos da entrega.

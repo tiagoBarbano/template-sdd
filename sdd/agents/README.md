@@ -293,7 +293,11 @@ arquitetural de um projeto ou de artefatos SDD selecionados.
   `sdd/docs/ai/instructions.md` antes de operar.
 - **Registro de execução**: a atividade do lifecycle é auditada pelo run em
   `docs/plan/sdd-runs/<run-id>.json` (contrato em `../core/governance.md`,
-  validado por `../schemas/validate_run.py`).
+  validado por `../schemas/validate_run.py`). As transições do dia a dia
+  podem ser registradas por `../scripts/control.py` (`new`, `start`, `set`,
+  `request`, `gate`, `status`), que aplica a máquina de estados em código;
+  `request` + `gate` implementam o fluxo de aprovação com confirmação
+  humana explícita.
 
 ## Como adicionar ou alterar um agente
 
