@@ -59,10 +59,14 @@ compartilhada nem o diretório de outro projeto como destino.
 3. Execute testes focados após cada mudança e depois os gates do projeto:
 	typecheck, lint, testes, build e E2E quando aplicáveis. Declare o escopo de
 	verificação, comandos, resultados e testes não executados, sem inventar evidências.
-4. Atualize rastreabilidade e checklist com evidências atuais. Alterações de run
+4. Marque o código e os testes com marcadores de rastreabilidade (`SDD:`,
+	ver a seção `Marcadores de Rastreabilidade` em `sdd/core/lifecycle.md`) e
+	rode `sdd/scripts/check_traceability.py` contra a specification antes do
+	gate de rastreabilidade.
+5. Atualize rastreabilidade e checklist com evidências atuais. Alterações de run
 	seguem a validação de candidatos das instruções gerais; não reescreva histórico,
 	invente timestamps nem declare PR aprovado ou deploy realizado.
-5. Antes do PR, delegue revisão independente ao SDD Review Agent em contexto
+6. Antes do PR, delegue revisão independente ao SDD Review Agent em contexto
 	novo, enviando specification, diff, testes e standards/seções relevantes, sem
 	histórico ou conclusoes do implementador. Salve o relatório em
 	`docs/domains/<dominio>/<feature>/reviews/<run-id>-independent-review.md`

@@ -12,6 +12,10 @@
 
 ## 1. Matriz Requisito -> Implementação -> Testes
 
+> A coluna Código/Testes pode ser preenchida a partir dos marcadores `SDD:`
+> no código; `sdd/scripts/check_traceability.py` cruza os marcadores com a
+> specification e imprime a semente da matriz.
+
 | Requisito | Critério | Código | Testes | Status |
 |-----------|----------|--------|--------|--------|
 | REQ-001 | AC-001 | `<classe/arquivo>` | `<teste>` | `pendente | concluido | nao aplicavel` |

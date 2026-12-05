@@ -241,6 +241,11 @@ Reutilize componentes existentes sempre que possível.
 
 Evite alterações fora do escopo.
 
+Marque o código implementado com os marcadores de rastreabilidade definidos na
+seção `Marcadores de Rastreabilidade` no fim deste arquivo: cada requisito
+funcional, regra de negócio e requisito não funcional implementado deve ter ao
+menos um comentário `SDD:` apontando para o(s) ID(s) coberto(s).
+
 Marque `implementation` como `in_progress` somente depois dos gates documentais
 necessários estarem `approved`; marque `completed` quando o escopo aprovado
 estiver implementado e a evidência de código estiver vinculada.
@@ -259,6 +264,9 @@ Sempre considerar:
 - edge cases.
 
 Todo requisito funcional deve possuir pelo menos um teste correspondente.
+
+Cada teste deve marcar com `SDD:` os `AC-###` que valida e o `REQ-###`
+relacionado, conforme a seção `Marcadores de Rastreabilidade`.
 
 Registre `testing` como `in_progress` durante a execução e `completed` somente
 quando os testes requeridos tiverem resultado documentado. Falha, bloqueio ou
@@ -291,6 +299,13 @@ Exemplo:
 | Requisito | Código | Testes |
 |-----------|--------|---------|
 | REQ-001 | CustomerService | CustomerServiceTest |
+
+Cruze os marcadores `SDD:` do código com a specification e gere a semente da
+matriz:
+
+```bash
+python3 sdd/scripts/check_traceability.py docs/domains/<dominio>/<feature>/specification.md <codigo> <testes>
+```
 
 Atualize `traceability` no run para `in_progress`; marque `completed` quando a
 matriz estiver atualizada e o checklist preenchido, com referências/evidências
@@ -375,3 +390,33 @@ Caso qualquer um desses critérios não seja atendido, informe explicitamente an
 
 Para instruções operacionais, exemplos e prompts, consulte o
 [Manual de Uso do SDD](manual.md).
+
+---
+
+## Marcadores de Rastreabilidade
+
+Marcadores ligam o código aos IDs da specification aprovada, tornando a
+matriz da Etapa 6 derivável e verificável. Um marcador é um comentário na
+sintaxe da linguagem contendo a tag `SDD:` seguida de um ou mais IDs
+(`REQ-###`, `RNF-###`, `RN-###`, `AC-###`), separados por vírgulas e/ou
+espaços:
+
+```python
+# SDD: REQ-001, AC-001
+```
+
+```ts
+// SDD: REQ-002
+```
+
+Regras:
+
+- o código de implementação marca os `REQ-###`/`RNF-###`/`RN-###` que cobre;
+- os testes marcam os `AC-###` que validam e o `REQ-###` relacionado;
+- antes do gate de rastreabilidade (`traceability`), todo `REQ-###` e todo
+  `AC-###` da specification deve ter ao menos um marcador em código ou teste;
+- marcadores não substituem a matriz em `traceability.md`; eles a alimentam;
+- IDs que não existem na specification são inválidos;
+- o validador `sdd/scripts/check_traceability.py` cruza os marcadores com a
+  specification, reprova IDs desconhecidos e cobertura faltante e imprime a
+  semente da matriz; durante a implementação, `--allow-missing` apenas reporta.

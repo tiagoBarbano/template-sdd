@@ -38,8 +38,11 @@ Requirement / Source
 6. Confirmar que a matriz em
    `docs/domains/<dominio>/<feature>/traceability.md` relaciona
    requisitos, implementação e testes.
-7. Confirmar evidências da revisão e do Definition of Done.
-8. Identificar lacunas de rastreabilidade ou gates pendentes.
+7. Confirmar que os marcadores `SDD:` no código e nos testes cobrem os
+   `REQ-###` e `AC-###` da specification
+   (`sdd/scripts/check_traceability.py`).
+8. Confirmar evidências da revisão e do Definition of Done.
+9. Identificar lacunas de rastreabilidade ou gates pendentes.
 
 ## Regras
 

@@ -63,6 +63,14 @@ que a última entrada do changelog corresponda à versão do kit.
   OpenCode), instaladas pela seleção `codex` no CLI; `AGENTS.md` continua
   sendo o ponto de entrada sempre ativo. Estado da integração documentado em
   `sdd/adapters/codex/README.md`.
+- Marcadores de rastreabilidade: convenção `SDD:` para ligar código e testes
+  aos IDs da specification (seção `Marcadores de Rastreabilidade` em
+  `sdd/core/lifecycle.md`), adotada pelos agents de implementação/validação,
+  pelos workflows de desenvolvimento e pelo checklist de code review;
+  verificador `sdd/scripts/check_traceability.py` (cruza marcadores com a
+  specification, reprova IDs desconhecidos e cobertura faltante de
+  `REQ-###`/`AC-###` e imprime a semente da matriz), com testes em
+  `sdd-kit/tests/test_traceability.py`.
 
 ### Alterado
 

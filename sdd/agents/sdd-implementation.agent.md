@@ -35,10 +35,10 @@ Se uma pré-condição não for atendida, pare e informe o bloqueio.
 ## Responsabilidades
 
 1. No modo de planejamento, derivar as mudanças técnicas dos critérios da Specification e dos impactos/evidências da Analysis, sem introduzir escopo novo; justificar alternativas de arquitetura e riscos técnicos relevantes conforme aplicabilidade.
-2. No modo de implementação, executar o plano técnico validado.
+2. No modo de implementação, executar o plano técnico validado e marcar o código com os marcadores `SDD:` definidos em `sdd/core/lifecycle.md` (seção Marcadores de Rastreabilidade).
 3. Alterar somente o necessário.
 4. Seguir os standards aplicáveis à stack e ao escopo.
-5. Criar ou atualizar testes.
+5. Criar ou atualizar testes, marcando com `SDD:` os `AC-###`/`REQ-###` que cobrem.
 6. Preservar compatibilidade quando exigido.
 7. Executar validações disponíveis.
 8. Relatar evidências da implementação.

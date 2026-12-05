@@ -60,6 +60,9 @@ Verifique:
 - Alta coesão.
 - Código alinhado com SOLID.
 - Código alinhado aos documentos presentes na pasta `docs/`.
+- Os marcadores `SDD:` do código alterado apontam para IDs existentes na
+  specification e cobrem os requisitos do escopo (ver `sdd/core/lifecycle.md`,
+  seção Marcadores de Rastreabilidade).
 
 ---
 

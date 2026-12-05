@@ -97,14 +97,19 @@ Consulte outros standards e skills quando a integração ou o escopo os exigir.
    Cubra sucesso, validação, erro, limites e concorrência quando aplicável.
    Use infraestrutura isolada e o banco real apropriado; não dependa de dados
    compartilhados, serviços externos reais ou ordem de execução.
-8. Após cada mudança, execute a verificação focada e depois os gates exigidos
+8. Marque o código e os testes com marcadores de rastreabilidade (`SDD:`, ver
+   a seção `Marcadores de Rastreabilidade` em
+   [sdd/core/lifecycle.md](../core/lifecycle.md)); antes do gate de
+   rastreabilidade, rode `sdd/scripts/check_traceability.py` contra a
+   specification e trate qualquer erro.
+9. Após cada mudança, execute a verificação focada e depois os gates exigidos
    pelo projeto. Informe comandos, resultados e bloqueios reais. Não desabilite
    segurança, TLS ou testes obrigatórios para obter um resultado positivo.
-9. Atualize evidências, rastreabilidade e checklist quando necessário. Qualquer
+10. Atualize evidências, rastreabilidade e checklist quando necessário. Qualquer
    alteração do run deve seguir o [contrato de execução SDD](../core/governance.md)
    e a validação de candidato exigida nas instruções do workspace. Não reescreva
    eventos append-only, invente timestamps ou marque estados sem evidência.
-10. Antes do PR, delegue revisão independente ao SDD Review Agent em contexto
+11. Antes do PR, delegue revisão independente ao SDD Review Agent em contexto
    novo, enviando specification, diff, testes e standards/seções relevantes, mas
    sem histórico ou conclusoes do implementador. Salve o relatório em
    `docs/domains/<dominio>/<feature>/reviews/<run-id>-independent-review.md`
