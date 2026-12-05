@@ -43,7 +43,7 @@ Antes de responder qualquer solicitação, siga esta sequência:
 
 Se a entrada for requisito bruto (por exemplo, história, anotação ou manual) e
 não houver specification funcional aprovada, acione o papel PRD Writer descrito
-em `sdd/agents/prd-writer.md` antes da análise SDD. Se já existir specification
+em `sdd/agents/sdd-prd-writer.md` antes da análise SDD. Se já existir specification
 aprovada e ela cobrir a demanda, reutilize-a; não gere outra sem necessidade.
 Se a solicitação pedir explicitamente para recuperar o comportamento atual a
 partir de código/testes, use `SDD Reverse Agent` antes do PRD Writer e classifique

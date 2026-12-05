@@ -108,7 +108,7 @@ Primeiro escolha a rota:
    funcional e só então acione PRD Writer para produzir a specification `to-be`.
 - Se a entrada for uma solicitação bruta, ou não houver specification funcional
    aprovada/atual, acione o papel **PRD Writer** conforme
-   `sdd/agents/prd-writer.md`. Ele transforma as fontes em rascunho de specification;
+   `sdd/agents/sdd-prd-writer.md`. Ele transforma as fontes em rascunho de specification;
    não aprova nem implementa. Atualize uma specification existente quando a
    funcionalidade já estiver documentada, sem criar fonte duplicada.
 - Se existir specification aprovada e suficiente, reutilize-a e não rode o PRD
@@ -297,7 +297,7 @@ Orchestrator coordena o fluxo.
 | Definir/entender o requisito | **SDD Context Agent**; **SDD Analysis Agent** quando a entrada for story, Jira, PDF ou documento | Consolidar requisito, fonte, contexto e dúvidas; não presumir regra ausente. |
 | Recuperar comportamento atual | **SDD Reverse Agent** | Registrar baseline `as-is` com evidências no run; aprovar apenas fidelidade, nunca inferir requisito `to-be` ou liberar implementação. |
 | Analisar impactos | **SDD Impact Agent** | Identificar impactos funcionais, técnicos e de especificação, riscos e lacunas. |
-| Criar specification a partir de requisito bruto | Papel **PRD Writer** de `sdd/agents/prd-writer.md` | Preparar specification funcional; não aprova nem implementa; aguardar confirmação do owner. |
+| Criar specification a partir de requisito bruto | Papel **PRD Writer** de `sdd/agents/sdd-prd-writer.md` | Preparar specification funcional; não aprova nem implementa; aguardar confirmação do owner. |
 | Atualizar specification técnica existente | **SDD Specification Agent** | Atualizar documento SDD dentro dos requisitos aprovados; não redefinir regra de negócio. |
 | Produzir o plano técnico | **SDD Orchestrator**, com apoio do **SDD Impact Agent** | Não há agente dedicado a plano no catálogo atual. Pedir ao Orchestrator para gerar o plano com base na análise e nos impactos e revisar com a equipe antes do gate. |
 | Validar especificação e plano antes do código | **SDD Validation Agent** | Conferir rastreabilidade e cobertura requisito-specification-plano-evidência; resolver lacunas antes de liberar implementação. A aprovação funcional continua sendo do owner. |
@@ -415,7 +415,7 @@ specification como fonte de comportamento esperado.
 ## Referências
 
 - [Processo SDD](lifecycle.md)
-- [PRD Writer](../agents/prd-writer.md)
+- [PRD Writer](../agents/sdd-prd-writer.md)
 - [Índice de domínios e features](../../docs/domains/README.md)
 - [Definition of Done](../standards/quality/definition-of-done.md)
 - [Code Review](../standards/quality/code-review.md)

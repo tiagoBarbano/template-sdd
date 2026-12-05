@@ -10,7 +10,7 @@ utilizam o kit. O processo normativo fica em `sdd/core/`, os papéis em
 - `ai/`: instruções de entrada e índice de consulta do processo SDD.
 - `specification-writing-guide.md`: guia de redação seção a seção da
   specification funcional, usado pelo papel PRD Writer em
-  [`sdd/agents/prd-writer.md`](../agents/prd-writer.md).
+  [`sdd/agents/sdd-prd-writer.md`](../agents/sdd-prd-writer.md).
 
 Não crie subpastas por ferramenta ou por agente: Copilot, Claude, Cline e
 Continue devem compartilhar as instruções do kit e usar seus adaptadores

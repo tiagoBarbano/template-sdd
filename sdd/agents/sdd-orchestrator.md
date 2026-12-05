@@ -58,7 +58,7 @@ conforme `sdd/core/governance.md`; valide-o com
 	use `full`.
 3. Confirme o gate de Specification antes de Analysis. Para requisito bruto ou
 	specification insuficiente, acione o papel PRD Writer de
-	`sdd/agents/prd-writer.md` e aguarde aprovação funcional humana. Reutilize uma
+	`sdd/agents/sdd-prd-writer.md` e aguarde aprovação funcional humana. Reutilize uma
 	specification aprovada e suficiente somente com evidência dessa aprovação.
 4. Para recuperar o comportamento atual, delegue ao SDD Reverse Agent e submeta
 	a baseline `as-is` a revisão de fidelidade. Essa aprovação encerra somente a

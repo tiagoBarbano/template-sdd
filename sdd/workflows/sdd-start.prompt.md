@@ -17,12 +17,12 @@ run no fluxo abaixo e valide o arquivo a cada alteração.
 
 Para iniciar uma demanda nova ou retomar uma execução:
 
-1. Leia `sdd/core/lifecycle.md`, `sdd/core/governance.md` e `sdd/agents/prd-writer.md`.
+1. Leia `sdd/core/lifecycle.md`, `sdd/core/governance.md` e `sdd/agents/sdd-prd-writer.md`.
 2. Crie ou retome `docs/plan/sdd-runs/<run-id>.json`. Se o run-id não foi fornecido, gere um identificador slug único com projeto, demanda e data; nunca use Jira key. Em run novo, inicialize as nove etapas como `not_started` e registre no `history` a primeira transição para `specification.in_progress`.
 3. Antes de alterar um run existente, execute `python3 sdd/schemas/validate_run.py docs/plan/sdd-runs/<run-id>.json`. Se falhar, pare e peça um checkpoint válido; não reordene nem repare o histórico por inferência. Depois de cada alteração, valide novamente e só siga se o contrato for atendido.
 4. Localize a specification funcional relacionada e confirme se está aprovada e cobre a demanda.
 5. Se o pedido for explicitamente recuperar o comportamento atual, delegue ao `SDD Reverse Agent` antes do PRD Writer. Produza baseline `as-is`, vincule evidências ao run, marque `specification.awaiting_approval` para revisão de fidelidade e pare. Após confirmação humana, registre `approved` com `reason` indicando aprovação somente de fidelidade; isso não aprova comportamento futuro nem autoriza implementação.
-6. Para comportamento desejado sem specification aprovada/suficiente, use o papel **PRD Writer** de `sdd/agents/prd-writer.md`: `in_progress` durante redação, `awaiting_approval` ao submeter e pause até aprovação humana. Nunca derive requisito `to-be` apenas de código/testes.
+6. Para comportamento desejado sem specification aprovada/suficiente, use o papel **PRD Writer** de `sdd/agents/sdd-prd-writer.md`: `in_progress` durante redação, `awaiting_approval` ao submeter e pause até aprovação humana. Nunca derive requisito `to-be` apenas de código/testes.
 7. Se existir specification funcional aprovada e suficiente, reutilize-a; não invoque PRD Writer nem Reverse Agent sem necessidade.
 8. Somente após specification `to-be` aprovada e suficiente, delegue Analysis ao `SDD Analysis Agent`, informando run-id e fontes disponíveis.
 	Aguarde aprovação da análise antes de planejar; aguarde

@@ -70,7 +70,7 @@ está aprovada e atual. Siga uma das duas rotas:
 	`approved` somente se houver evidência de aprovação; não deduza pelo nome,
 	conteúdo ou existência do arquivo. Não acione o PRD Writer sem necessidade.
 2. **Requisito bruto, specification ausente ou desatualizada:** acione o papel
-	**PRD Writer** definido em `sdd/agents/prd-writer.md` para criar ou atualizar a
+	**PRD Writer** definido em `sdd/agents/sdd-prd-writer.md` para criar ou atualizar a
 	specification funcional. O PRD Writer produz um rascunho, não aprova nem
 	implementa. Registre `specification.in_progress` durante a elaboração,
 	`awaiting_approval` ao submeter e `approved` somente após confirmação humana.

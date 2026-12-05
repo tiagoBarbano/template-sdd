@@ -151,7 +151,7 @@ Antes de Analysis, escolha a rota apropriada:
 - **Specification funcional aprovada e suficiente:** vincule-a ao run e prossiga
   para Analysis. Não reescreva nem invoque PRD Writer sem necessidade.
 - **Requisito bruto, specification ausente/desatualizada ou mudança de produto:**
-  use o papel PRD Writer de `sdd/agents/prd-writer.md`. Marque
+  use o papel PRD Writer de `sdd/agents/sdd-prd-writer.md`. Marque
   `specification.in_progress` durante a elaboração e `awaiting_approval` ao
   submeter. Pare até aprovação funcional humana.
 - **Pedido para descobrir o que o sistema faz hoje:** use SDD Reverse Agent para

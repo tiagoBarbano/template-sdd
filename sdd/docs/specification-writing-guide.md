@@ -1,7 +1,7 @@
 # Guia de Redação da Specification
 
 Guia de redação seção a seção da specification funcional do SDD, usado pelo
-papel [PRD Writer](../agents/prd-writer.md) durante a elaboração da
+papel [PRD Writer](../agents/sdd-prd-writer.md) durante a elaboração da
 especificação.
 
 A estrutura canônica com as 20 seções e os placeholders está no template

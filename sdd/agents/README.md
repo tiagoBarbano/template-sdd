@@ -14,7 +14,7 @@ o processo SDD, seus gates e suas aprovações continuam sendo obrigatórios.
 
 | Ferramenta | Ponto de descoberta | Observação |
 |---|---|---|
-| GitHub Copilot | `.github/agents/*.agent.md` | 23 forwarders; `prd-writer` não tem forwarder (acionado via workflow/prompt) |
+| GitHub Copilot | `.github/agents/*.agent.md` | 23 forwarders; `sdd-prd-writer` não tem forwarder (acionado via workflow/prompt) |
 | OpenCode | `.opencode/agents/*.md` | 24 forwarders; invocáveis como `@sdd-analysis` |
 | Claude Code | `CLAUDE.md` | encaminha para este diretório |
 | Cline / Roo Code | `.clinerules/` | encaminha para este diretório |
@@ -51,7 +51,7 @@ Coordena o processo SDD e delega trabalho aos agentes especialistas.
 
 ## 2. Especificação e análise
 
-### `prd-writer.md` — PRD Writer
+### `sdd-prd-writer.md` — PRD Writer
 
 Transforma fontes de produto (Jira, manuais, documentos, regras de negócio) em
 uma especificação funcional estruturada, clara, rastreável e adequada ao SDD.

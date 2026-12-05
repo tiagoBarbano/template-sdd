@@ -61,14 +61,18 @@ que a última entrada do changelog corresponda à versão do kit.
 
 ### Alterado
 
-- `sdd/agents/prd-writer.md` dividido (1379 → 825 linhas): o papel canônico
-  permanece no arquivo e o guia de redação seção a seção da specification foi
-  extraído para `sdd/docs/specification-writing-guide.md`, eliminando a
-  duplicação do esqueleto de 20 seções (agora referenciado via
+- `sdd/agents/sdd-prd-writer.md` dividido (1379 → 825 linhas): o papel
+  canônico permanece no arquivo e o guia de redação seção a seção da
+  specification foi extraído para `sdd/docs/specification-writing-guide.md`,
+  eliminando a duplicação do esqueleto de 20 seções (agora referenciado via
   `sdd/templates/specification.md` e `sdd/schemas/specification.schema.md`).
   Os exemplos do guia passaram a usar os identificadores do contrato do kit
   (`REQ-###` em vez de `RF-###`), alinhados a
   `sdd/schemas/specification.schema.md`.
+- Renomeado `sdd/agents/prd-writer.md` para `sdd/agents/sdd-prd-writer.md`
+  (e o forwarder OpenCode para `.opencode/agents/sdd-prd-writer.md`),
+  seguindo o padrão `sdd-*` dos demais papéis do kit; todas as referências
+  foram atualizadas.
 
 ## [1.0.0] - 2026-12-05
 

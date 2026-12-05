@@ -37,7 +37,7 @@ Antes de analisar o código:
    `docs/plan/sdd-runs/<run-id>.json` conforme o agente canônico;
 4. identifique o padrão de especificação utilizado pelo projeto;
 5. consulte os padrões de arquitetura, código e qualidade aplicáveis;
-6. consulte `sdd/agents/prd-writer.md` somente se Produto também forneceu
+6. consulte `sdd/agents/sdd-prd-writer.md` somente se Produto também forneceu
    requisitos de comportamento desejado; não use PRD Writer para inferir
    intenção a partir do código.
 

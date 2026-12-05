@@ -123,7 +123,7 @@ motivo; não avance enquanto um gate estiver pendente.
 - [Specification Driven Development](sdd/core/lifecycle.md)
 - [Contrato do registro de execução](sdd/core/governance.md)
 - [Guia dos agentes](sdd/agents/README.md)
-- [Orientações do PRD Writer](sdd/agents/prd-writer.md)
+- [Orientações do PRD Writer](sdd/agents/sdd-prd-writer.md)
 
 ## Registros de execução
 
