@@ -159,6 +159,9 @@ def check_links(path: Path, lines: list[str], errors: list[str]) -> None:
 
 
 def check_agents(path: Path, lines: list[str], errors: list[str]) -> None:
+    if path.name == "README.md":
+        # README de documentacao da pasta, nao e um agente canonico.
+        return
     meta = frontmatter(lines)
     if meta is None:
         errors.append(f"{rel(path)}: agent canonico sem frontmatter YAML")

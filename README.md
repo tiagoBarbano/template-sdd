@@ -7,7 +7,8 @@ até a revisão e, quando aplicável, a implantação.
 ## Estrutura
 
 - `sdd/core/`: princípios, ciclo de vida, governança, manual e gates.
-- `sdd/agents/`: papéis canônicos compartilhados entre assistentes.
+- `sdd/agents/`: papéis canônicos compartilhados entre assistentes; cada um
+  está detalhado em [`sdd/agents/README.md`](sdd/agents/README.md).
 - `sdd/workflows/`: prompts e fluxos canônicos de trabalho.
 - `sdd/standards/`: standards técnicos reutilizáveis do kit SDD.
 - `sdd/templates/`: modelos para inicializar documentos do workspace e os
@@ -121,6 +122,7 @@ motivo; não avance enquanto um gate estiver pendente.
 - [Manual de uso do SDD](sdd/core/manual.md)
 - [Specification Driven Development](sdd/core/lifecycle.md)
 - [Contrato do registro de execução](sdd/core/governance.md)
+- [Guia dos agentes](sdd/agents/README.md)
 - [Orientações do PRD Writer](sdd/agents/prd-writer.md)
 
 ## Registros de execução
@@ -144,7 +146,8 @@ As definições completas e compartilhadas de agentes e prompts ficam em
 canônica. O arquivo `AGENTS.md` é o ponto de entrada compartilhado das
 instruções; os arquivos de cada ferramenta são adaptadores pequenos que
 encaminham para ele e para o conteúdo canônico. Evite duplicar regras entre
-assistentes.
+assistentes. O guia [`sdd/agents/README.md`](sdd/agents/README.md) descreve
+cada agente: quando usar, entradas, regras e resultado.
 
 ### GitHub Copilot
 
