@@ -39,6 +39,10 @@ que a última entrada do changelog corresponda à versão do kit.
   revisar; o agente só aciona `gate` após confirmação explícita na conversa.
   O CLI expõe o mesmo controle via `sdd run` (delegação para o mesmo
   script); testes em `sdd-kit/tests/test_control.py`.
+- `sdd/scripts/hooks/pre-commit`: enforcement local opcional que valida os
+  runs staged (`validate_run.py`) e a consistência do kit antes de cada
+  commit — funciona sem GitHub Actions/CI remoto; repositórios sem o kit
+  instalado são ignorados. Testes em `sdd-kit/tests/test_hooks.py`.
 
 ## [1.0.0] - 2026-12-05
 

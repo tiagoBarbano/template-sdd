@@ -132,7 +132,15 @@ Cada entrega delimitada tem um registro versionado em
 
 - contrato e semântica: [`sdd/core/governance.md`](sdd/core/governance.md);
 - schema JSON: [`sdd/schemas/sdd-run.schema.json`](sdd/schemas/sdd-run.schema.json);
+- controle no dia a dia: `python3 sdd/scripts/control.py`
+  (`new`, `start`, `set`, `request`, `gate`, `status`) — aplica a máquina
+  de estados e os gates em código, com o fluxo de aprovação mediado por
+  `request` + confirmação humana;
 - validador: `python3 sdd/schemas/validate_run.py <run.json>`;
+- enforcement local sem CI: copie
+  [`sdd/scripts/hooks/pre-commit`](sdd/scripts/hooks/pre-commit) para
+  `.git/hooks/pre-commit` (e `chmod +x`) para validar os runs e a
+  consistência do kit antes de cada commit;
 - esqueleto para iniciar um run:
   [`sdd/templates/run-skeleton.json`](sdd/templates/run-skeleton.json).
 
