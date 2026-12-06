@@ -191,7 +191,7 @@ Jira.
 
 ## 5. Agentes standalone de avaliação
 
-Os dez agentes abaixo são **independentes do lifecycle**: podem ser
+Os onze agentes abaixo são **independentes do lifecycle**: podem ser
 invocados a qualquer momento, não exigem o orquestrador nem resultados de
 outros agentes e operam **somente-leitura** por padrão (não alteram código,
 configuração nem infraestrutura).
@@ -232,6 +232,24 @@ pacotes de SO, imagens de contêiner e artefatos de build.
   confiáveis; não imprime segredos.
 - **Saída**: achados `VULN-001`+ com advisory, versões, evidência e plano
   priorizado de remediação.
+
+### `sdd-dast.agent.md` — Dynamic Application Security Testing
+
+Avalia a segurança de aplicações web e APIs **em execução** por meio de
+testes dinâmicos controlados.
+
+- **Quando usar**: sob demanda, com alvo em execução e autorização explícita
+  de escopo; também para revisão passiva de artefatos (OpenAPI, Postman, HAR).
+- **Método**: definição de escopo autorizado, reconhecimento passivo, testes
+  dinâmicos controlados (OWASP ZAP baseline/passivo; active scan e Nuclei
+  somente com autorização e limites), OWASP Top 10 / API Top 10 como referência.
+- **Cuidados**: padrão passivo e somente-leitura; produção nunca por padrão;
+  sem DoS, força bruta, exploração destrutiva ou acesso a dados reais;
+  não expande escopo automaticamente; alertas de scanner são candidatos até
+  validação contextual; sem aplicação em execução, reporta `NOT_APPLICABLE`/
+  `INCOMPLETE` em vez de simular.
+- **Saída**: achados `DAST-001`+ com evidência sanitizada, cenário de abuso,
+  impacto, correção e critérios de reteste; cobertura e limitações explícitas.
 
 ### `sdd-lgpd.agent.md` — LGPD Privacy Assessment
 

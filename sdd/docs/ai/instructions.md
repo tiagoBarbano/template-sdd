@@ -26,6 +26,9 @@ por padrão. Seus relatórios seguem o envelope comum em
   controles ausentes, mitigações).
 - `sdd/agents/sdd-vulnerability.agent.md`: vulnerabilidades e cadeia de
   suprimentos (dependências, imagens, SBOM).
+- `sdd/agents/sdd-dast.agent.md`: Dynamic Application Security Testing —
+  segurança de aplicações e APIs em execução (testes dinâmicos autorizados,
+  escopo verificável, evidências reproduzíveis).
 - `sdd/agents/sdd-lgpd.agent.md`: privacidade e tratamento de dados pessoais
   (apoio de engenharia, não parecer jurídico).
 - `sdd/agents/sdd-integration-contract.agent.md`: fronteiras de integração e
@@ -47,7 +50,8 @@ por padrão. Seus relatórios seguem o envelope comum em
   software (open source, atribuições, notices, compatibilidade, provenance).
 
 Use-os sob demanda, quando o contexto da tarefa pedir (ex.: antes de gates de
-implementação para segurança; quando o fluxo tratar de dados pessoais para
+implementação para segurança; com aplicação em execução e autorização para
+DAST; quando o fluxo tratar de dados pessoais para
 LGPD; após mudanças de API ou contratos para integração; antes de produção
 para resiliência, observabilidade e performance; ao adicionar dependências
 para licenças e procedência).

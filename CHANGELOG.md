@@ -12,6 +12,11 @@ que a última entrada do changelog corresponda à versão do kit.
 
 ### Adicionado
 
+- Agente standalone `sdd-dast` (Dynamic Application Security Testing):
+  avaliação de segurança de aplicações e APIs em execução por testes
+  dinâmicos controlados, com autorização explícita de escopo, padrão
+  passivo e somente-leitura, evidências reproduzíveis e achados `DAST-001+`;
+  com forwarders nos adaptadores e registro em `sdd/docs/ai/instructions.md`.
 - Cinco agentes standalone de avaliação sob demanda (`type: standalone`,
   somente-leitura, sem depender do orquestrador): `sdd-security`,
   `sdd-vulnerability`, `sdd-lgpd`, `sdd-integration-contract` e
