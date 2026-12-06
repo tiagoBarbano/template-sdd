@@ -14,6 +14,9 @@ Este arquivo e o ponto de entrada para as instruções canônicas do SDD.
 Antes de operar registros, siga `AGENTS.md` e o contrato em
 `sdd/core/governance.md`; valide o run com `sdd/schemas/validate_run.py`.
 
+Para o tratamento de segurança ao longo das etapas, consulte
+[sdd/docs/security-process.md](../security-process.md).
+
 ## Agentes standalone de avaliação
 
 Além dos agentes integrados ao ciclo de vida, o kit possui agentes avulsos

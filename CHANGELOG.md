@@ -12,6 +12,11 @@ que a última entrada do changelog corresponda à versão do kit.
 
 ### Adicionado
 
+- `sdd/docs/security-process.md`: processo de segurança de software no SDD —
+  atividades de segurança por etapa do lifecycle, agentes de apoio, política
+  de achados/severidade/bloqueio, evidência e rastreabilidade, cadência e
+  limitações; referenciado em `sdd/docs/ai/instructions.md` e
+  `sdd/agents/README.md`.
 - Agente standalone `sdd-dast` (Dynamic Application Security Testing):
   avaliação de segurança de aplicações e APIs em execução por testes
   dinâmicos controlados, com autorização explícita de escopo, padrão

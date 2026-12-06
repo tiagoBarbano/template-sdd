@@ -194,7 +194,9 @@ Jira.
 Os onze agentes abaixo são **independentes do lifecycle**: podem ser
 invocados a qualquer momento, não exigem o orquestrador nem resultados de
 outros agentes e operam **somente-leitura** por padrão (não alteram código,
-configuração nem infraestrutura).
+configuração nem infraestrutura). O mapeamento desses agentes sobre as etapas
+do lifecycle está em
+[`../docs/security-process.md`](../docs/security-process.md).
 
 Todos seguem o envelope comum de resultado em
 [`../schemas/agent-result.schema.json`](../schemas/agent-result.schema.json)
