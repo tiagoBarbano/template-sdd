@@ -29,8 +29,19 @@ class PlanTest(unittest.TestCase):
             "sdd/schemas/validate_run.py",
             "docs/README.md",
             "docs/workspace/workspace-context.md",
+            "sdd/discovery-manager/README.md",
         ]:
             self.assertIn(rel, files)
+
+    def test_discovery_manager_pacote_completo_no_nucleo(self):
+        files = installer.plan(KIT_ROOT, [], [])
+        pacote = [f for f in files if f.startswith("sdd/discovery-manager/")]
+        self.assertIn("sdd/discovery-manager/README.md", pacote)
+        self.assertIn(
+            "sdd/discovery-manager/agents/product-discovery-manager.md", pacote
+        )
+        agentes = [f for f in pacote if f.startswith("sdd/discovery-manager/agents/")]
+        self.assertEqual(len(agentes), 11)
 
     def test_copilot_excludes_ci(self):
         files = installer.plan(KIT_ROOT, ["copilot"], [])
@@ -82,6 +93,8 @@ class InstallTest(unittest.TestCase):
             "sdd/core/governance.md",
             "sdd/standards/backend/java-coding-standards.md",
             "docs/plan/README.md",
+            "sdd/discovery-manager/README.md",
+            "sdd/discovery-manager/agents/story-refinement-agent.md",
         ]:
             self.assertTrue((self.target / rel).is_file(), rel)
         manifest = json.loads(

@@ -59,3 +59,18 @@ LGPD; após mudanças de API ou contratos para integração; antes de produção
 para resiliência, observabilidade e performance; ao adicionar dependências
 para licenças e procedência).
 
+## Processo de Product Discovery (PDRF)
+
+Para demandas de produto ainda em descoberta — intake, problema, contexto de
+negócio, evidências, hipóteses, alternativas de solução, viabilidade técnica e
+preparação para decisão do Product Owner — o kit inclui o pacote
+[`sdd/discovery-manager/`](../../discovery-manager/README.md) (PDRF —
+Product Discovery & Refinement Framework): 11 agentes orquestrados por um
+Discovery Manager, arquitetura do fluxo, matriz de permissões e templates de
+saída. O pacote é orientado ao Atlassian Rovo, mas seus princípios de
+governança seguem o SDD: decisão final é humana (Product Owner), saídas
+distinguem fatos, hipóteses, inferências, riscos e recomendações, e nenhuma
+mudança externa (ex.: itens no Jira) ocorre sem autorização explícita. A
+transição para Delivery só começa após aprovação explícita do Product Owner,
+quando a specification passa a ser a fonte de verdade do ciclo SDD.
+

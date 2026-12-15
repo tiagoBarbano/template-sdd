@@ -8,6 +8,21 @@ A versão atual está em [`sdd/VERSION`](sdd/VERSION); o verificador
 [`sdd/scripts/check_consistency.py`](sdd/scripts/check_consistency.py) garante
 que a última entrada do changelog corresponda à versão do kit.
 
+## [1.2.0] - 2026-12-14
+
+### Adicionado
+
+- `sdd/discovery-manager/`: pacote PDRF (Product Discovery & Refinement
+  Framework) com o processo de Product Discovery conduzido por um Discovery
+  Manager — 11 agentes (orquestrador, intake, problema, negócio, evidências,
+  hipóteses, solução, técnica, DQF, revisão crítica e refinamento de stories),
+  arquitetura/fluxo e governança, matriz de permissões de ferramentas e
+  templates de saída. Registrado em `sdd/docs/ai/instructions.md` e no
+  `README.md` da raiz; incluído no núcleo do instalador `sdd-kit` (sempre
+  presente em `init`/`update`). Os nomes de arquivos em `agents/` seguem o
+  padrão kebab-case do kit (sem prefixo numérico); a ordem do fluxo está no
+  README do pacote.
+
 ## [1.1.0] - 2026-12-05
 
 ### Adicionado

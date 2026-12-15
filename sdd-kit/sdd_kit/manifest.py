@@ -21,6 +21,7 @@ CORE_DIRS = [
     "sdd/scripts",
     "sdd/adapters",
     "sdd/docs",
+    "sdd/discovery-manager",
 ]
 
 # Ar avulso sempre instalado.

@@ -23,6 +23,10 @@ até a revisão e, quando aplicável, a implantação.
   assistente, stack e pasta de destino.
 - `sdd/adapters/`: mapa dos pontos de entrada específicos de cada ferramenta.
 - `sdd/docs/ai/`: índices e instruções de entrada para assistentes.
+- `sdd/discovery-manager/`: pacote PDRF (Product Discovery & Refinement
+  Framework) — agentes, arquitetura, governança e templates do processo de
+  Product Discovery conduzido por um Discovery Manager, a montante da
+  specification.
 - `docs/input/inbox/`: fontes recebidas ainda sem domínio/feature identificados.
 - `docs/workspace/`: contexto específico do workspace.
 - `docs/input/<dominio>/<feature>/`: fontes temporárias já classificadas.
