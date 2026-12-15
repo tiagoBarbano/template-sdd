@@ -14,8 +14,8 @@ o processo SDD, seus gates e suas aprovações continuam sendo obrigatórios.
 
 | Ferramenta | Ponto de descoberta | Observação |
 |---|---|---|
-| GitHub Copilot | `.github/agents/*.agent.md` | 23 forwarders; `sdd-prd-writer` não tem forwarder (acionado via workflow/prompt) |
-| OpenCode | `.opencode/agents/*.md` | 24 forwarders; invocáveis como `@sdd-analysis` |
+| GitHub Copilot | `.github/agents/*.agent.md` | 25 forwarders; `sdd-prd-writer` não tem forwarder (acionado via workflow/prompt) |
+| OpenCode | `.opencode/agents/*.md` | 26 forwarders; invocáveis como `@sdd-analysis` |
 | Claude Code | `CLAUDE.md` | encaminha para este diretório |
 | Cline / Roo Code | `.clinerules/` | encaminha para este diretório |
 | Continue | `.continue/rules/` | encaminha para este diretório |
@@ -25,7 +25,7 @@ Os forwarders não duplicam instruções: contêm apenas o metadado de
 descoberta (nome, descrição, dica de argumento) e o link para o papel
 canônico aqui.
 
-## Os cinco grupos de agentes
+## Os seis grupos de agentes
 
 1. **Orquestração** — coordena o processo e delega aos especialistas.
 2. **Especificação e análise** — transformam fontes em Specification e artefatos
@@ -34,6 +34,8 @@ canônico aqui.
 4. **Entrega** — implementam, revisam, validam e publicam.
 5. **Avaliações standalone** — especialistas independentes invocáveis a
    qualquer momento, fora do lifecycle.
+6. **Discovery standalone** — condução do processo de Product Discovery
+   (PDRF) fora do lifecycle, do intake à decisão do Product Owner.
 
 ---
 
@@ -368,6 +370,37 @@ políticas e procedência dos componentes.
 - **Cuidados**: nunca infere licença sem evidência; **não é aconselhamento
   jurídico** — riscos jurídicos são escalados para revisão humana.
 - **Saída**: achados `LIC-001`+ e cobertura de inventário de licenças.
+
+---
+
+## 6. Discovery standalone (PDRF)
+
+Fora do lifecycle, o kit traz o processo de Product Discovery (PDRF — Product
+Discovery & Refinement Framework). O pacote canônico com os 11 papéis, a
+arquitetura do fluxo, a governança e os templates de saída está em
+[`../discovery-manager/`](../discovery-manager/README.md); o agente abaixo é o
+ponto de entrada dos assistentes do kit para executar esse processo e segue o
+mesmo envelope comum de resultado da seção anterior.
+
+### `sdd-discovery-manager.agent.md` — Product Discovery Manager (PDRF)
+
+Orquestra o processo de Product Discovery do intake à decisão do Product
+Owner, produzindo um Discovery Brief pronto para revisão humana.
+
+- **Quando usar**: sob demanda, quando uma demanda de produto ainda está em
+  descoberta (problema, valor, evidências e alternativas a validar), quando se
+  pede qualificação da iniciativa ou a revisão crítica (DQF) de um Discovery.
+- **Papel**: orquestrador dos papéis do pacote; conduz o fluxo de referência
+  (intake → problema/negócio → evidências → hipóteses → solução → técnica →
+  DQF/revisão → decisão do PO) de forma proporcional à demanda.
+- **Cuidados**: o Product Owner mantém a autoridade decisória; somente-leitura;
+  sem criar ou alterar itens em Jira/Confluence sem autorização explícita;
+  lacuna registrada vira pergunta, nunca resposta inventada; a transição para
+  Delivery exige aprovação explícita do PO.
+- **Saída**: envelope comum (`agent_id`, `status`, `summary`, `scope`) +
+  Discovery Brief com `decision_state`, hipóteses, alternativas, riscos,
+  lacunas, perguntas abertas e recomendação; com specification aprovada ou
+  mudança apenas técnica, reporta `NOT_APPLICABLE` e encaminha ao fluxo SDD.
 
 ---
 

@@ -51,6 +51,10 @@ por padrão. Seus relatórios seguem o envelope comum em
   (ownership, classificação, qualidade, linhagem, retenção, ciclo de vida).
 - `sdd/agents/sdd-license-compliance.agent.md`: licenças e procedência de
   software (open source, atribuições, notices, compatibilidade, provenance).
+- `sdd/agents/sdd-discovery-manager.agent.md`: Product Discovery Manager
+  (PDRF) — conduz o processo de Product Discovery do intake à decisão do
+  Product Owner, orquestrando os papéis do pacote `sdd/discovery-manager/`
+  e produzindo um Discovery Brief pronto para revisão humana.
 
 Use-os sob demanda, quando o contexto da tarefa pedir (ex.: antes de gates de
 implementação para segurança; com aplicação em execução e autorização para
@@ -72,5 +76,9 @@ governança seguem o SDD: decisão final é humana (Product Owner), saídas
 distinguem fatos, hipóteses, inferências, riscos e recomendações, e nenhuma
 mudança externa (ex.: itens no Jira) ocorre sem autorização explícita. A
 transição para Delivery só começa após aprovação explícita do Product Owner,
-quando a specification passa a ser a fonte de verdade do ciclo SDD.
+quando a specification passa a ser a fonte de verdade do ciclo SDD. Nos
+assistentes do kit, o processo é executado pelo agente standalone
+[`sdd-discovery-manager`](../../agents/sdd-discovery-manager.agent.md), que
+orquestra os papéis do pacote e produz o Discovery Brief no envelope comum
+de resultado.
 

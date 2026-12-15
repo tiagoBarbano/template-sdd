@@ -22,6 +22,14 @@ que a última entrada do changelog corresponda à versão do kit.
   presente em `init`/`update`). Os nomes de arquivos em `agents/` seguem o
   padrão kebab-case do kit (sem prefixo numérico); a ordem do fluxo está no
   README do pacote.
+- Agente standalone `sdd-discovery-manager` (Product Discovery Manager —
+  PDRF): ponto de entrada dos assistentes do kit para conduzir o processo de
+  Product Discovery do intake à decisão do Product Owner, orquestrando os
+  papéis do pacote `sdd/discovery-manager/`; com forwarders nos adaptadores de
+  Copilot (`.github/agents/`) e OpenCode (`.opencode/agents/`) e registro em
+  `sdd/agents/README.md` (novo grupo "Discovery standalone") e
+  `sdd/docs/ai/instructions.md`; segue o envelope comum de resultado em
+  `sdd/schemas/agent-result.schema.json`.
 
 ## [1.1.0] - 2026-12-05
 
