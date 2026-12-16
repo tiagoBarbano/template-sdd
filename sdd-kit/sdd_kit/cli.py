@@ -241,8 +241,10 @@ def cmd_list(args: argparse.Namespace) -> int:
         print(f"  {name:<10} {m.ASSISTANTS[name]['label']}")
     print("\nStacks:")
     for name in m.stack_names():
-        count = len(m.STACK_FILES[name])
-        print(f"  {name:<10} {count} standards")
+        if name in m.STACK_FILES:
+            print(f"  {name:<20} {len(m.STACK_FILES[name])} standards")
+        else:
+            print(f"  {name:<20} {m.STACK_COMPONENTS[name]}")
     print("\nComponentes (instalação exclusiva via --component):")
     for name in m.component_names():
         print(f"  {name:<20} {m.COMPONENTS[name]['label']}")

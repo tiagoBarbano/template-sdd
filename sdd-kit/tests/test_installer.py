@@ -75,6 +75,20 @@ class PlanTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             installer.plan(KIT_ROOT, [], [], ["vim"])
 
+    def test_component_stacks_are_accepted_in_full_kit(self):
+        # Stacks de componente no kit completo: os artefatos já vêm do
+        # núcleo; a seleção não acrescenta nem remove arquivos.
+        files = installer.plan(KIT_ROOT, [], ["discovery-manager", "spec-reverse"])
+        base = set(installer.plan(KIT_ROOT, [], []))
+        self.assertEqual(set(files), base)
+        self.assertIn("sdd/discovery-manager/README.md", files)
+        self.assertIn("sdd/agents/sdd-spec-reverse.agent.md", files)
+
+    def test_component_stack_combines_with_real_stack(self):
+        files = installer.plan(KIT_ROOT, [], ["java", "discovery-manager"])
+        self.assertIn("sdd/standards/backend/java-coding-standards.md", files)
+        self.assertIn("sdd/discovery-manager/README.md", files)
+
 
 class ComponentTest(unittest.TestCase):
     def test_discovery_component_installs_minimal_core_plus_component(self):

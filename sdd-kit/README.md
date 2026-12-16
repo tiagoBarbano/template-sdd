@@ -52,7 +52,7 @@ Flags de `init`/`update`:
 | Flag | Descrição |
 |------|-----------|
 | `-a, --assistant <lista>` | assistentes separados por vírgula (`copilot`, `claude`, `opencode`, `codex`, `cline`, `continue`) |
-| `-s, --stack <lista>` | stacks separados por vírgula (`java`, `python`, `frontend`, `messaging`, `cache`) |
+| `-s, --stack <lista>` | stacks separados por vírgula (`java`, `python`, `frontend`, `messaging`, `cache`, `discovery-manager`, `spec-reverse`) |
 | `-c, --component <lista>` | instalação exclusiva: `discovery-manager`, `spec-reverse` (núcleo mínimo + componente + forwarders) |
 | `--dry-run` | mostra o plano sem gravar arquivos |
 | `-y, --yes` | sem perguntas interativas |
@@ -108,6 +108,14 @@ Cada componente instala:
 Com `--component`, `--stack` é ignorado e as perguntas interativas de
 assistente/stack não são feitas. O componente fica registrado no manifesto
 (`.sdd/manifest.json`) e é reaproveitado pelo `sdd update` sem flags.
+
+### Componentes também como stacks
+
+`discovery-manager` e `spec-reverse` podem ser escolhidos junto com as
+stacks tradicionais (`--stack java,discovery-manager`). Nesse modo o kit
+completo é instalado — os artefatos dos componentes já fazem parte do
+núcleo — e a seleção fica registrada no manifesto. Use `--component`
+quando quiser a instalação exclusiva.
 
 ## Regras de preservação
 

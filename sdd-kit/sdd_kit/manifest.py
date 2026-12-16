@@ -204,6 +204,15 @@ def component_names() -> list[str]:
     return list(COMPONENTS.keys())
 
 
+# Stacks que representam componentes do kit. No kit completo os artefatos
+# já fazem parte do núcleo (sdd/discovery-manager/, sdd/agents/,
+# sdd/workflows/); escolher a stack registra a seleção e aparece na lista
+# e no wizard, sem acrescentar arquivos além do núcleo.
+STACK_COMPONENTS = {
+    "discovery-manager": "PDRF — Product Discovery Manager (pacote sdd/discovery-manager/)",
+    "spec-reverse": "Engenharia reversa de especificação a partir do código",
+}
+
 # Rótulos amigáveis para o modo guiado (wizard).
 STACK_LABELS = {
     "java": "Java 21+ / Spring Boot (API, SQL, MongoDB, testes)",
@@ -211,6 +220,8 @@ STACK_LABELS = {
     "frontend": "Next.js + TypeScript (com testes Playwright)",
     "messaging": "Mensageria (RabbitMQ, Redis Pub/Sub, outbox/saga)",
     "cache": "Cache (hardness rules, Redis em Python)",
+    "discovery-manager": "PDRF — Product Discovery Manager (incluso no kit completo)",
+    "spec-reverse": "Engenharia reversa de especificação (incluída no kit completo)",
 }
 
 
@@ -219,7 +230,7 @@ def assistant_names() -> list[str]:
 
 
 def stack_names() -> list[str]:
-    return list(STACK_FILES.keys())
+    return list(STACK_FILES.keys()) + list(STACK_COMPONENTS.keys())
 
 
 def validate_selection(
@@ -234,7 +245,7 @@ def validate_selection(
                 f"(opções: {', '.join(assistant_names())})"
             )
     for name in stacks:
-        if name not in STACK_FILES:
+        if name not in STACK_FILES and name not in STACK_COMPONENTS:
             raise SystemExit(
                 f"stack desconhecida: '{name}' "
                 f"(opções: {', '.join(stack_names())})"

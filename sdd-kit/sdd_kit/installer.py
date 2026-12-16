@@ -112,7 +112,9 @@ def _plan_core(kit_root: Path) -> list[str]:
 def _plan_standards(kit_root: Path, stacks: list[str]) -> list[str]:
     files = list(m.STANDARDS_ALWAYS)
     for stack in stacks:
-        files.extend(m.STACK_FILES[stack])
+        # Stacks de componente não acrescentam standards: os artefatos já
+        # fazem parte do núcleo instalado.
+        files.extend(m.STACK_FILES.get(stack, []))
     # READMEs de categoria apenas se a categoria terá arquivos.
     installed_dirs = {Path(f).parent.as_posix() for f in files}
     for readme, category in m.CATEGORY_READMES.items():
