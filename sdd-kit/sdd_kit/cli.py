@@ -146,8 +146,20 @@ def cmd_init(args: argparse.Namespace) -> int:
     target = _target(args)
     assistants, stacks = _resolve_selection(args)
     if not assistants and not args.yes:
-        print("Nenhum assistente selecionado. Instalar só o núcleo? (-s para sair)",
-              file=sys.stderr)
+        print(
+            "Nenhum assistente selecionado; apenas o núcleo compartilhado "
+            "será instalado. (Use Ctrl-C para cancelar.)",
+            file=sys.stderr,
+        )
+        if not sys.stdin.isatty():
+            raise SystemExit(
+                "nenhum assistente selecionado e stdin não interativo; "
+                "nada instalado (use --yes para instalar só o núcleo)"
+            )
+        answer = input("Continuar com a instalação só do núcleo? [s/N]: ").strip().lower()
+        if answer not in ("s", "sim", "y", "yes"):
+            print("Instalação cancelada.")
+            return 1
     report = install(kit_root, target, assistants, stacks, dry_run=args.dry_run)
     verb = "Instalaria" if args.dry_run else "Instalado"
     print(f"{verb} o kit SDD v{kit_version(kit_root)} em '{target}'")

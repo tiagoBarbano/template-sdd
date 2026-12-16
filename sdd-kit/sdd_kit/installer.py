@@ -7,7 +7,7 @@ Regras:
 - Arquivos existentes com conteúdo diferente são preservados (edição local ou
   artefato do usuário) e reportados como "preservados".
 - Um manifesto `.sdd/manifest.json` registra versão, seleção e hashes,
-  permitindo `sdd update` discriminar o que é do kit do que é do usuário.
+  permitindo ao `sdd update` discriminar o que é do kit do que é do usuário.
 """
 
 from __future__ import annotations
