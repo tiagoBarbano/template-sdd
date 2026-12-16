@@ -48,6 +48,8 @@ def _ask_multi(label: str, options: list[str]) -> list[str]:
 def _resolve_selection(args: argparse.Namespace) -> tuple[list[str], list[str]]:
     assistants = _split(args.assistant) if args.assistant else []
     stacks = _split(args.stack) if args.stack else []
+    if getattr(args, "component", None):
+        return assistants, stacks
     if not assistants and not args.yes and sys.stdin.isatty():
         assistants = _ask_multi("Assistentes", m.assistant_names())
     if not stacks and not args.yes and sys.stdin.isatty():
@@ -144,8 +146,9 @@ def cmd_wizard(args: argparse.Namespace) -> int:
 def cmd_init(args: argparse.Namespace) -> int:
     kit_root = _kit_root(args)
     target = _target(args)
+    components = _split(args.component) if args.component else []
     assistants, stacks = _resolve_selection(args)
-    if not assistants and not args.yes:
+    if not components and not assistants and not args.yes:
         print(
             "Nenhum assistente selecionado; apenas o núcleo compartilhado "
             "será instalado. (Use Ctrl-C para cancelar.)",
@@ -160,9 +163,14 @@ def cmd_init(args: argparse.Namespace) -> int:
         if answer not in ("s", "sim", "y", "yes"):
             print("Instalação cancelada.")
             return 1
-    report = install(kit_root, target, assistants, stacks, dry_run=args.dry_run)
+    report = install(
+        kit_root, target, assistants, stacks,
+        dry_run=args.dry_run, components=components,
+    )
     verb = "Instalaria" if args.dry_run else "Instalado"
     print(f"{verb} o kit SDD v{kit_version(kit_root)} em '{target}'")
+    if components:
+        print(f"  componentes: {', '.join(components)}")
     print(f"  criados:    {len(report['created'])}")
     if report["updated"]:
         print(f"  atualizados: {len(report['updated'])}")
@@ -176,8 +184,9 @@ def cmd_init(args: argparse.Namespace) -> int:
 def cmd_update(args: argparse.Namespace) -> int:
     kit_root = _kit_root(args)
     target = _target(args)
+    components = _split(args.component) if args.component else []
     assistants, stacks = _resolve_selection(args)
-    if not assistants and not stacks:
+    if not assistants and not stacks and not components:
         manifest = target / ".sdd" / "manifest.json"
         if manifest.is_file():
             import json
@@ -185,12 +194,14 @@ def cmd_update(args: argparse.Namespace) -> int:
             data = json.loads(manifest.read_text(encoding="utf-8"))
             assistants = assistants or data.get("assistants", [])
             stacks = stacks or data.get("stacks", [])
+            components = components or data.get("components", [])
         else:
             raise SystemExit(
                 f"sem manifesto em '{target}/.sdd/manifest.json'; rode 'sdd init' primeiro"
             )
     report = install(
-        kit_root, target, assistants, stacks, dry_run=args.dry_run, update=True
+        kit_root, target, assistants, stacks,
+        dry_run=args.dry_run, update=True, components=components,
     )
     verb = "Atualizaria" if args.dry_run else "Atualizado"
     print(f"{verb} o kit SDD v{kit_version(kit_root)} em '{target}'")
@@ -260,6 +271,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("target", nargs="?", default=None, help="pasta destino (padrão: cwd)")
     p_init.add_argument("--assistant", "-a", help="assistentes separados por vírgula")
     p_init.add_argument("--stack", "-s", help="stacks separadas por vírgula")
+    p_init.add_argument(
+        "--component", "-c",
+        help=(
+            "instalação exclusiva: " + ", ".join(m.component_names()) +
+            " (núcleo mínimo + componente + forwarders; ignora --stack)"
+        ),
+    )
     p_init.add_argument("--dry-run", action="store_true", help="mostra o plano sem gravar")
     p_init.add_argument("--yes", "-y", action="store_true", help="sem perguntas interativas")
     p_init.set_defaults(func=cmd_init)
@@ -268,6 +286,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_update.add_argument("target", nargs="?", default=None)
     p_update.add_argument("--assistant", "-a")
     p_update.add_argument("--stack", "-s")
+    p_update.add_argument("--component", "-c")
     p_update.add_argument("--dry-run", action="store_true")
     p_update.add_argument("--yes", "-y", action="store_true")
     p_update.set_defaults(func=cmd_update)

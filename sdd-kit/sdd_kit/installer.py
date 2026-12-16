@@ -86,14 +86,24 @@ def _prune_markdown(path: Path) -> None:
         path.write_text(new_content, encoding="utf-8")
 
 
+def _kit_files(base: Path) -> list[Path]:
+    """Arquivos de uma pasta do kit, ignorando caches de execução
+    (__pycache__, .pytest_cache etc.) que não fazem parte da entrega."""
+    skipped = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+    return [
+        path
+        for path in sorted(base.rglob("*"))
+        if path.is_file() and not skipped & set(path.parts)
+    ]
+
+
 def _plan_core(kit_root: Path) -> list[str]:
     """Arquivos do núcleo: pastas inteiras + docs do destino + AGENTS.md."""
     files: list[str] = []
     for rel_dir in m.CORE_DIRS:
         base = kit_root / rel_dir
-        for path in sorted(base.rglob("*")):
-            if path.is_file():
-                files.append(path.relative_to(kit_root).as_posix())
+        for path in _kit_files(base):
+            files.append(path.relative_to(kit_root).as_posix())
     files.extend(m.DOCS_FILES)
     files.extend(m.CORE_FILES)
     return sorted(set(files))
@@ -127,9 +137,7 @@ def _plan_assistants(kit_root: Path, assistants: list[str]) -> list[str]:
             if src.is_file():
                 files.append(rel)
             elif src.is_dir():
-                for path in sorted(src.rglob("*")):
-                    if not path.is_file():
-                        continue
+                for path in _kit_files(src):
                     rel_path = path.relative_to(kit_root)
                     if any(
                         rel_path == ex or ex in rel_path.parents
@@ -140,8 +148,58 @@ def _plan_assistants(kit_root: Path, assistants: list[str]) -> list[str]:
     return sorted(set(files))
 
 
-def plan(kit_root: Path, assistants: list[str], stacks: list[str]) -> list[str]:
-    m.validate_selection(assistants, stacks)
+def _plan_components(
+    kit_root: Path, components: list[str], assistants: list[str]
+) -> list[str]:
+    """Arquivos de uma instalação exclusiva: núcleo mínimo + artefatos do
+    componente + forwarders (todos os assistentes, ou só os escolhidos)."""
+    files: list[str] = []
+    for rel_dir in m.COMPONENT_CORE_DIRS:
+        base = kit_root / rel_dir
+        for path in _kit_files(base):
+            files.append(path.relative_to(kit_root).as_posix())
+    for rel in m.COMPONENT_EXTRA_FILES:
+        if not (kit_root / rel).is_file():
+            raise SystemExit(f"kit incompleto: arquivo ausente '{rel}'")
+        files.append(rel)
+    for name in components:
+        spec = m.COMPONENTS[name]
+        for rel in spec["paths"]:
+            src = kit_root / rel
+            if src.is_file():
+                files.append(rel)
+            elif src.is_dir():
+                for path in _kit_files(src):
+                    files.append(path.relative_to(kit_root).as_posix())
+            else:
+                raise SystemExit(
+                    f"kit incompleto: componente '{name}' sem '{rel}'"
+                )
+        allowed = set(assistants) if assistants else set(spec["forwarders"])
+        for assistant in sorted(allowed & set(spec["forwarders"])):
+            for fwd in spec["forwarders"][assistant]:
+                if not (kit_root / fwd).is_file():
+                    raise SystemExit(
+                        f"kit incompleto: forwarder ausente '{fwd}' "
+                        f"(componente '{name}')"
+                    )
+                files.append(fwd)
+    return files
+
+
+def plan(
+    kit_root: Path,
+    assistants: list[str],
+    stacks: list[str],
+    components: list[str] | None = None,
+) -> list[str]:
+    components = components or []
+    m.validate_selection(assistants, stacks, components)
+    if components:
+        files = _plan_components(kit_root, components, assistants)
+        files.extend(m.DOCS_FILES)
+        files.extend(m.CORE_FILES)
+        return sorted(set(files))
     files = _plan_core(kit_root)
     files.extend(_plan_standards(kit_root, stacks))
     files.extend(_plan_assistants(kit_root, assistants))
@@ -155,9 +213,10 @@ def install(
     stacks: list[str],
     dry_run: bool = False,
     update: bool = False,
+    components: list[str] | None = None,
 ) -> dict:
     """Instala (ou atualiza) o kit no destino. Retorna um relatório."""
-    files = plan(kit_root, assistants, stacks)
+    files = plan(kit_root, assistants, stacks, components)
     report = {"created": [], "preserved": [], "updated": []}
 
     previous: dict = {}
@@ -219,6 +278,7 @@ def install(
         "kitVersion": kit_version(kit_root),
         "assistants": assistants,
         "stacks": stacks,
+        "components": list(components or []),
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "files": installed,
         "sources": sources,

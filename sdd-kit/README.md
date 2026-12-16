@@ -50,6 +50,7 @@ Flags de `init`/`update`:
 |------|-----------|
 | `-a, --assistant <lista>` | assistentes separados por vírgula (`copilot`, `claude`, `opencode`, `codex`, `cline`, `continue`) |
 | `-s, --stack <lista>` | stacks separados por vírgula (`java`, `python`, `frontend`, `messaging`, `cache`) |
+| `-c, --component <lista>` | instalação exclusiva: `discovery-manager`, `spec-reverse` (núcleo mínimo + componente + forwarders) |
 | `--dry-run` | mostra o plano sem gravar arquivos |
 | `-y, --yes` | sem perguntas interativas |
 | `--kit <caminho>` | repo do kit (padrão: a instalação em que o CLI roda; alternativa: variável `SDD_KIT`) |
@@ -70,6 +71,40 @@ Flags de `init`/`update`:
    `docs/plan/sdd-runs/`, `docs/workspace/`) com os READMEs do kit.
 5. Grava `.sdd/manifest.json` com a versão instalada, a seleção e os hashes
    dos arquivos — é a base do `sdd update`.
+
+## Instalação por componente (exclusiva)
+
+Para quem só precisa de uma parte do kit, use `--component`:
+
+```bash
+# Somente o Product Discovery (PDRF): pacote discovery-manager + agente
+# orquestrador + forwarders nos assistentes.
+sdd init ./meu-projeto --component discovery-manager
+
+# Somente engenharia reversa de especificação a partir do código:
+# agente + workflow + skills + forwarders.
+sdd init ./meu-projeto --component spec-reverse
+```
+
+Cada componente instala:
+
+1. O **núcleo mínimo**: `sdd/core/`, `sdd/docs/`, `sdd/schemas/`,
+   `sdd/scripts/`, `AGENTS.md`, os critérios gerais de qualidade
+   (`sdd/standards/quality/definition-of-done.md` e `code-review.md`) e a
+   estrutura de `docs/`.
+2. Os **artefatos do componente**:
+   - `discovery-manager`: pacote `sdd/discovery-manager/` completo (11 papéis,
+     arquitetura, templates) + `sdd/agents/sdd-discovery-manager.agent.md`;
+   - `spec-reverse`: `sdd/agents/sdd-spec-reverse.agent.md` +
+     `sdd/workflows/sdd-spec-reverse.prompt.md`.
+3. Os **forwarders** nos adaptadores (`.github/agents/`, `.opencode/agents/`,
+   `.opencode/skills/`, `.agents/skills/`, `.github/prompts/`). Por padrão,
+   todos os assistentes que possuem forwarder para o componente; com
+   `--assistant <nome>`, apenas os do assistente escolhido.
+
+Com `--component`, `--stack` é ignorado e as perguntas interativas de
+assistente/stack não são feitas. O componente fica registrado no manifesto
+(`.sdd/manifest.json`) e é reaproveitado pelo `sdd update` sem flags.
 
 ## Regras de preservação
 

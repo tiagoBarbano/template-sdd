@@ -146,6 +146,64 @@ CATEGORY_READMES = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Componentes (instalação exclusiva)
+# ---------------------------------------------------------------------------
+
+# Núcleo mínimo exigido pelos componentes: governança, contrato de execução,
+# instruções compartilhadas e scripts. Standards, demais agentes e adaptadores
+# completos ficam de fora quando --component é usado.
+COMPONENT_CORE_DIRS = ["sdd/core", "sdd/docs", "sdd/schemas", "sdd/scripts"]
+
+# Arquivos avulsos obrigatórios em qualquer instalação por componente
+# (o verificador de consistência exige os critérios gerais de DoD e
+# code review em sdd/standards/quality/).
+COMPONENT_EXTRA_FILES = [
+    "sdd/standards/quality/definition-of-done.md",
+    "sdd/standards/quality/code-review.md",
+]
+
+# Cada componente declara rótulo, artefatos do kit (arquivos ou pastas) e
+# forwarders por assistente. Sem --assistant, todos os forwarders do
+# componente são instalados; com --assistant, apenas os do assistente
+# escolhido (e que existam para o componente).
+COMPONENTS = {
+    "discovery-manager": {
+        "label": "PDRF — Product Discovery Manager (discovery de produto)",
+        "paths": [
+            "sdd/discovery-manager",
+            "sdd/agents/sdd-discovery-manager.agent.md",
+        ],
+        "forwarders": {
+            "copilot": [".github/agents/sdd-discovery-manager.agent.md"],
+            "opencode": [".opencode/agents/sdd-discovery-manager.md"],
+        },
+    },
+    "spec-reverse": {
+        "label": "Engenharia reversa de especificação a partir do código",
+        "paths": [
+            "sdd/agents/sdd-spec-reverse.agent.md",
+            "sdd/workflows/sdd-spec-reverse.prompt.md",
+        ],
+        "forwarders": {
+            "copilot": [
+                ".github/agents/sdd-spec-reverse.agent.md",
+                ".github/prompts/sdd-spec-reverse.prompt.md",
+            ],
+            "opencode": [
+                ".opencode/agents/sdd-spec-reverse.md",
+                ".opencode/skills/sdd-spec-reverse/SKILL.md",
+            ],
+            "codex": [".agents/skills/sdd-spec-reverse/SKILL.md"],
+        },
+    },
+}
+
+
+def component_names() -> list[str]:
+    return list(COMPONENTS.keys())
+
+
 # Rótulos amigáveis para o modo guiado (wizard).
 STACK_LABELS = {
     "java": "Java 21+ / Spring Boot (API, SQL, MongoDB, testes)",
@@ -164,7 +222,11 @@ def stack_names() -> list[str]:
     return list(STACK_FILES.keys())
 
 
-def validate_selection(assistants: list[str], stacks: list[str]) -> None:
+def validate_selection(
+    assistants: list[str],
+    stacks: list[str],
+    components: list[str] | None = None,
+) -> None:
     for name in assistants:
         if name not in ASSISTANTS:
             raise SystemExit(
@@ -176,4 +238,10 @@ def validate_selection(assistants: list[str], stacks: list[str]) -> None:
             raise SystemExit(
                 f"stack desconhecida: '{name}' "
                 f"(opções: {', '.join(stack_names())})"
+            )
+    for name in components or []:
+        if name not in COMPONENTS:
+            raise SystemExit(
+                f"componente desconhecido: '{name}' "
+                f"(opções: {', '.join(component_names())})"
             )

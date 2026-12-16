@@ -72,6 +72,80 @@ class PlanTest(unittest.TestCase):
             installer.plan(KIT_ROOT, ["vim"], [])
         with self.assertRaises(SystemExit):
             installer.plan(KIT_ROOT, [], ["cobol"])
+        with self.assertRaises(SystemExit):
+            installer.plan(KIT_ROOT, [], [], ["vim"])
+
+
+class ComponentTest(unittest.TestCase):
+    def test_discovery_component_installs_minimal_core_plus_component(self):
+        files = installer.plan(KIT_ROOT, [], [], ["discovery-manager"])
+        # Núcleo mínimo + estrutura de docs.
+        for rel in [
+            "AGENTS.md",
+            "sdd/core/governance.md",
+            "sdd/schemas/validate_run.py",
+            "sdd/scripts/control.py",
+            "sdd/docs/ai/instructions.md",
+            "docs/workspace/workspace-context.md",
+        ]:
+            self.assertIn(rel, files)
+        # Artefatos do componente.
+        self.assertIn("sdd/discovery-manager/README.md", files)
+        self.assertIn(
+            "sdd/discovery-manager/agents/product-discovery-manager.md", files
+        )
+        self.assertIn("sdd/agents/sdd-discovery-manager.agent.md", files)
+        # Forwarders de todos os assistentes quando --assistant não é dado.
+        self.assertIn(".github/agents/sdd-discovery-manager.agent.md", files)
+        self.assertIn(".opencode/agents/sdd-discovery-manager.md", files)
+        # Nada além disso (exceto os standards de qualidade obrigatórios).
+        standards = [f for f in files if f.startswith("sdd/standards/")]
+        self.assertEqual(
+            sorted(standards),
+            [
+                "sdd/standards/quality/code-review.md",
+                "sdd/standards/quality/definition-of-done.md",
+            ],
+        )
+        self.assertNotIn("sdd/agents/sdd-spec-reverse.agent.md", files)
+        self.assertNotIn("CLAUDE.md", files)
+        self.assertNotIn(".github/copilot-instructions.md", files)
+
+    def test_plan_skips_pycache(self):
+        for plan_args in (
+            ([], [], []),
+            ([], [], ["discovery-manager"]),
+        ):
+            files = installer.plan(KIT_ROOT, *plan_args)
+            self.assertFalse(
+                [f for f in files if "__pycache__" in f],
+                f"__pycache__ vazando no plano: {plan_args}",
+            )
+
+    def test_spec_reverse_component_installs_agent_workflow_and_forwarders(self):
+        files = installer.plan(KIT_ROOT, [], [], ["spec-reverse"])
+        self.assertIn("sdd/agents/sdd-spec-reverse.agent.md", files)
+        self.assertIn("sdd/workflows/sdd-spec-reverse.prompt.md", files)
+        self.assertIn(".github/agents/sdd-spec-reverse.agent.md", files)
+        self.assertIn(".github/prompts/sdd-spec-reverse.prompt.md", files)
+        self.assertIn(".opencode/agents/sdd-spec-reverse.md", files)
+        self.assertIn(".opencode/skills/sdd-spec-reverse/SKILL.md", files)
+        self.assertIn(".agents/skills/sdd-spec-reverse/SKILL.md", files)
+        self.assertNotIn("sdd/discovery-manager/README.md", files)
+
+    def test_component_forwarders_filtered_by_assistant(self):
+        files = installer.plan(KIT_ROOT, ["claude"], [], ["discovery-manager"])
+        # claude não tem forwarder para o componente: nenhum adaptador entra.
+        self.assertNotIn(".github/agents/sdd-discovery-manager.agent.md", files)
+        self.assertNotIn(".opencode/agents/sdd-discovery-manager.md", files)
+        self.assertIn("sdd/discovery-manager/README.md", files)
+
+    def test_multiple_components_combine(self):
+        files = installer.plan(KIT_ROOT, [], [], ["discovery-manager", "spec-reverse"])
+        self.assertIn("sdd/discovery-manager/README.md", files)
+        self.assertIn("sdd/agents/sdd-spec-reverse.agent.md", files)
+        # Núcleo mínimo contado uma única vez.
+        self.assertEqual(files.count("sdd/core/governance.md"), 1)
 
 
 class InstallTest(unittest.TestCase):
@@ -162,6 +236,32 @@ class InstallTest(unittest.TestCase):
         )
         self.assertTrue(report["created"])
         self.assertEqual(list(self.target.iterdir()), [])
+
+    def test_install_component_records_manifest(self):
+        report = installer.install(
+            KIT_ROOT, self.target, [], [], components=["discovery-manager"]
+        )
+        self.assertTrue(report["created"])
+        self.assertTrue(
+            (self.target / "sdd/discovery-manager/README.md").is_file()
+        )
+        standards = list((self.target / "sdd" / "standards").rglob("*.md"))
+        self.assertEqual(
+            sorted(p.name for p in standards),
+            ["code-review.md", "definition-of-done.md"],
+        )
+        self.assertFalse((self.target / "CLAUDE.md").exists())
+        manifest = json.loads(
+            (self.target / ".sdd" / "manifest.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["components"], ["discovery-manager"])
+        # Update sem flags reaproveita os componentes do manifesto.
+        report = installer.install(
+            KIT_ROOT, self.target, [], [], update=True,
+            components=manifest["components"],
+        )
+        self.assertEqual(report["created"], [])
+        self.assertEqual(report["updated"], [])
 
     def test_standards_readmes_have_no_orphan_links(self):
         installer.install(KIT_ROOT, self.target, [], ["java"])
