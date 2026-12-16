@@ -40,9 +40,12 @@ sdd init --assistant copilot --stack java
 ## Wizard (modo guiado)
 
 O `sdd wizard` conduz a instalação passo a passo: pergunta a pasta de
-destino, lista assistentes e stacks com descrições (aceita números, nomes ou
-`todos`), mostra um resumo do que será instalado e só grava após confirmação.
-Entradas inválidas são reperguntadas; cancelar não grava nada.
+destino, se você quer uma instalação exclusiva por componente
+(`discovery-manager` ou `spec-reverse`; vazio = kit completo), lista
+assistentes e stacks com descrições (aceita números, nomes ou
+`todos`), mostra um resumo do que será instalado e só grava após
+confirmação. Entradas inválidas são reperguntadas; cancelar não grava
+nada.
 
 Flags de `init`/`update`:
 

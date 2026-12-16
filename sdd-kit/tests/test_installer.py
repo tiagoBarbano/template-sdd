@@ -296,6 +296,7 @@ class WizardTest(unittest.TestCase):
         code = self._run_wizard(
             [
                 str(self.target),
+                "",     # sem componente exclusivo -> kit completo
                 "1",      # copilot
                 "1,3",    # java + frontend
                 "s",
@@ -308,8 +309,28 @@ class WizardTest(unittest.TestCase):
         )
         self.assertNotIn("python-pytest.md", [p.name for p in (self.target / "sdd/standards/testing").iterdir()])
 
+    def test_wizard_component_installs_only_component(self):
+        code = self._run_wizard(
+            [
+                str(self.target),
+                "spec-reverse",  # componente exclusivo
+                "s",
+            ]
+        )
+        self.assertEqual(code, 0)
+        self.assertTrue((self.target / "sdd/agents/sdd-spec-reverse.agent.md").is_file())
+        self.assertTrue((self.target / "sdd/workflows/sdd-spec-reverse.prompt.md").is_file())
+        self.assertFalse((self.target / "CLAUDE.md").exists())
+        self.assertFalse(
+            (self.target / "sdd/standards/backend").exists()
+        )
+
+    def test_wizard_component_invalid_rejected(self):
+        with self.assertRaises(SystemExit):
+            self._run_wizard([str(self.target), "cobol"])
+
     def test_wizard_cancel_writes_nothing(self):
-        code = self._run_wizard([str(self.target), "1", "1", "n"])
+        code = self._run_wizard([str(self.target), "", "1", "1", "n"])
         self.assertEqual(code, 1)
         self.assertEqual(list(self.target.iterdir()), [])
 
@@ -317,6 +338,7 @@ class WizardTest(unittest.TestCase):
         code = self._run_wizard(
             [
                 str(self.target),
+                "",     # sem componente exclusivo
                 "xx",     # inválido -> repergunta
                 "2",      # claude
                 "5",      # cache

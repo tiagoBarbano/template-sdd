@@ -103,34 +103,55 @@ def cmd_wizard(args: argparse.Namespace) -> int:
     if target.exists() and not target.is_dir():
         raise SystemExit(f"'{target}' existe e não é uma pasta.")
 
-    assistants = _ask_wizard_multi(
-        "Quais assistentes de IA você usa?",
-        m.assistant_names(),
-        {k: v["label"] for k, v in m.ASSISTANTS.items()},
-    )
-    stacks = _ask_wizard_multi(
-        "Quais stacks do projeto?",
-        m.stack_names(),
-        m.STACK_LABELS,
-    )
+    components: list[str] = []
+    comp_raw = input(
+        "\nInstalação exclusiva por componente? "
+        f"({', '.join(m.component_names())}; vazio = kit completo): "
+    ).strip().lower()
+    if comp_raw and comp_raw != "kit":
+        for part in comp_raw.split(","):
+            part = part.strip()
+            if part not in m.COMPONENTS:
+                raise SystemExit(
+                    f"componente inválido: '{part}' "
+                    f"(opções: {', '.join(m.component_names())})"
+                )
+            components.append(part)
 
-    files = plan(kit_root, assistants, stacks)
+    assistants: list[str] = []
+    stacks: list[str] = []
+    if not components:
+        assistants = _ask_wizard_multi(
+            "Quais assistentes de IA você usa?",
+            m.assistant_names(),
+            {k: v["label"] for k, v in m.ASSISTANTS.items()},
+        )
+        stacks = _ask_wizard_multi(
+            "Quais stacks do projeto?",
+            m.stack_names(),
+            m.STACK_LABELS,
+        )
+
+    files = plan(kit_root, assistants, stacks, components)
     print("\n" + "-" * 60)
     print("Resumo da instalação")
     print("-" * 60)
     print(f"  Kit:        SDD v{kit_version(kit_root)}")
     print(f"  Destino:    {target}")
-    print(f"  Assistentes: {', '.join(assistants) or '(nenhum)'}")
-    print(f"  Stacks:     {', '.join(stacks) or '(nenhum)'}")
+    if components:
+        print(f"  Componentes: {', '.join(components)}")
+    else:
+        print(f"  Assistentes: {', '.join(assistants) or '(nenhum)'}")
+        print(f"  Stacks:     {', '.join(stacks) or '(nenhum)'}")
     print(f"  Arquivos:   {len(files)}")
-    if not assistants:
+    if not components and not assistants:
         print("  Atenção: sem assistente, só o núcleo compartilhado será instalado.")
     answer = input("\nConfirmar instalação? [s/N]: ").strip().lower()
     if answer not in ("s", "sim", "y", "yes"):
         print("Instalação cancelada.")
         return 1
 
-    report = install(kit_root, target, assistants, stacks)
+    report = install(kit_root, target, assistants, stacks, components=components)
     print(f"\nInstalado o kit SDD v{kit_version(kit_root)} em '{target}'")
     print(f"  criados:    {len(report['created'])}")
     if report["updated"]:
@@ -222,6 +243,9 @@ def cmd_list(args: argparse.Namespace) -> int:
     for name in m.stack_names():
         count = len(m.STACK_FILES[name])
         print(f"  {name:<10} {count} standards")
+    print("\nComponentes (instalação exclusiva via --component):")
+    for name in m.component_names():
+        print(f"  {name:<20} {m.COMPONENTS[name]['label']}")
     return 0
 
 
